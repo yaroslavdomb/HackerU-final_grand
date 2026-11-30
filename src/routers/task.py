@@ -1,11 +1,12 @@
 import logging
-from fastapi import APIRouter, HTTPException, FastAPI, status
-from pydantic import BaseModel
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.exc import IntegrityError
+from datetime import datetime, timezone
 
-from src.schemas.task import TaskCreateIn, TaskCreateOut
+from src.schemas.task import TaskCreateIn, TaskCreateOut, TaskChangeIn
 from src.models.task import Task as TaskModel
 from src.db.postgresql import DbSession
+from src.core.helper import to_utc
 
 logger = logging.getLogger(__name__)
 task_router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -26,3 +27,55 @@ def create_new_task(data: TaskCreateIn, db: DbSession) -> TaskCreateOut:
     db.refresh(new_task,attribute_names=["id", "created_at"])
     
     return TaskCreateOut(id=new_task.id, created_at=new_task.created_at)
+
+@task_router.patch("/{task_id}", status_code=status.HTTP_200_OK)
+def change_task (task_id: int, data: TaskChangeIn, db: DbSession) -> None:
+    detected_task = db.get(TaskModel, task_id)
+    if detected_task is None:
+        logger.warning("change_task, Task with id = %s not found", task_id)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+
+    if data.started_at is not None:
+        started_at = to_utc(data.started_at)
+        if detected_task.started_at is None:
+            detected_task.started_at = started_at
+        else:
+            logger.warning("change_task, task %s already started", task_id)
+
+    if data.finished_at is not None:        
+        finished_at = to_utc(data.finished_at)
+        if detected_task.started_at is None:
+            now = datetime.now(timezone.utc)
+            detected_task.started_at = min(now, finished_at)
+            logger.warning("change_task, task %s marked as started!", task_id)
+        elif finished_at < detected_task.started_at:
+            finished_at = detected_task.started_at
+        detected_task.finished_at = finished_at
+
+    if data.owner is not None:
+        detected_task.owner = data.owner
+
+    if data.title is not None:
+        detected_task.title = data.title
+
+    if data.content is not None:
+        detected_task.content = data.content
+
+    if data.severity is not None:
+        detected_task.severity = data.severity
+
+    if data.deadline is not None:
+        deadline = to_utc(data.deadline)
+        if detected_task.started_at is not None and deadline < detected_task.started_at:
+            logger.warning("change_task, task %s deadline before started_at!", task_id)
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, 
+                            detail="You try to set the deadline BEFORE the task was started!")
+        detected_task.deadline = deadline
+    
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        logger.error("change_task, IntegrityError: %s ", exc.orig)
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, 
+                            detail="Was not able to update task") from exc

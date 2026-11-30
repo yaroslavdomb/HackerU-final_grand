@@ -17,3 +17,15 @@ class TaskCreateOut(BaseModel):
 
     id: int
     created_at: datetime
+
+
+class TaskChangeIn (BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    title: str | None = Field(default=None, max_length=40)
+    owner: int | None = Field(default=None, ge=1)
+    content: str | None = Field(default=None)
+    started_at: datetime | None = Field(default=None)
+    finished_at: datetime | None = Field(default=None) 
+    severity: int | None = Field(default=None, ge=0, lt=10)
+    deadline: datetime | None = Field(default=None)
