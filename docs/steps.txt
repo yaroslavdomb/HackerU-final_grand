@@ -1,0 +1,42 @@
+COMMON:
+uv init
+uv venv
+.venv\Scripts\activate
+uv add fastapi uvicorn
+    # fastapi = motor
+    # uvicorn = project compiler/builder
+>>> create main.py in __ROOT__ of the project with minimal code
+uv run uvicorn main:app --reload
+>>> open http://127.0.0.1:8000/ and check the response
+
+
+SQL DB:
+uv add sqlalchemy psycopg alembic psycopg-binary pydantic-settings
+    # sqlalchemy        = manager of SQL db (connection/transactions), ORM
+    # psycopg           = send/accept requests to/from DB
+    # psycopg-binary    = precompiled bin files for psycopg
+    # alembic           = migrations table changes from code to DB
+    # pydantic-settings = connection to DB and secrets from .env
+>>> create db/postgresql.py
+>>> create models/user.py
+>>> describe user fields & restrictions in DB
+uv run alembic init alembic
+>>> edit alembic/env.py with importing all the models and Base
+>>> edit ROOT/alembic.ini with providing sqlalchemy.url
+uv run alembic revision --autogenerate -m "first migration"
+uv run alembic upgrade head
+>>> create models/task.py
+>>> create models/change.py
+>>> add task and change to the alembic/env.py
+uv run alembic revision --autogenerate -m "add new tables to db"
+uv run alembic upgrade head
+
+
+SECURITY
+uv add pwdlib pwdlib[argon2]               
+    pwdlib                   # hashing and check passwords                    
+>>> create core/security.py with hashing function
+uv run alembic revision --autogenerate -m "update user with pass"
+uv run alembic upgrade head
+uv add email_validator        # workign with email validation
+uv add pyjwt                  # workign with JWT 
