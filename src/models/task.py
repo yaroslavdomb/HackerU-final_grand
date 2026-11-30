@@ -9,8 +9,15 @@ class Task (Base):
           CheckConstraint("owner >= 1", name="chk_tasks_owner_min"),
           CheckConstraint("created_by >= 1", name="chk_tasks_created_by_min"),
           CheckConstraint("severity >= 0 AND severity < 10", name="chk_tasks_severity_range"),
-          CheckConstraint("started_at >= created_at AND started_at <= finished_at", name="chk_start_task_time"),
-          CheckConstraint("finished_at IS NULL OR started_at IS NOT NULL", name="chk_finished_required_started"),
+          CheckConstraint(
+            "(started_at IS NULL OR started_at >= created_at) "
+            "AND (finished_at IS NULL OR (started_at IS NOT NULL AND started_at <= finished_at))",
+            name="chk_start_task_time",
+        ),
+        CheckConstraint(
+            "finished_at IS NULL OR started_at IS NOT NULL",
+            name="chk_finished_required_started",
+        ),
       )
 
 
