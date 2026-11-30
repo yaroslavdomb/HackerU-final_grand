@@ -1,0 +1,86 @@
+UI (use React + TS):
+	--- page user registration / login
+	--- page user profile
+		--- statistic by tasks, 
+		--- logs/history per task
+	--- page task view
+		--- show tasks list
+		--- sort tasks 
+		--- filter tasks to be viewed
+		--- create task by click
+		--- edit single task
+			--- change task status
+			--- delete task
+			--- change deadline
+			--- change severity
+			--- change task owner
+			--- export into
+				--- csv
+				--- txt
+				--- localstorage
+		--- selection number of tasks & execution bulk operations
+			-- confirmation
+	--- thema (dark/light)
+	--- language
+	--- page admin
+	--- for all pages:
+		--- form validation (Zod)
+		
+		
+BE (use FastAPI + TypeHints):
+	--- create UI connection
+	+++ create SQL DB connection
+	--- create NOSQL DB connection
+	--- create API for tasks:
+	    +++ create_new_task
+      +++ user_login
+      +++ user_registration
+      ++- create_new_task
+      --- start_task
+      --- finish_task
+      --- change_task
+      --- delete_task  
+	++- logging
+	+-- routers
+		++- Swagger aligned
+		++- groups
+	--- unit tests
+	--- security checks
+	+++ .env
+	+++ .gitignore
+	--- rate limits functionality
+	--- pagination
+	--- filtering
+	--- sorting
+	--- export 
+		--- check limitations		
+		--- into csv
+		--- into txt
+	--- input
+		--- limitations
+		--- from csv
+		--- from txt
+	--- caching inMemory
+	--- CORS
+	--- 
+		
+SQL DB:
+	--- tables
+		--- tasks
+		--- task history
+		--- users/roles
+	--- roles
+		--- admin
+		--- junior
+		--- middle
+		--- senior
+		--- manager		
+	
+NOSQL DB:
+	--- collections
+		--- user_actions_log
+		--- test_actions_log
+		--- migrations_log
+		--- deleted_tasks_arc
+		
+	--- saving into archive(DB) on deletion
