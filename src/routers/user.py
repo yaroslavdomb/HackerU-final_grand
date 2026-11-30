@@ -1,4 +1,4 @@
-#import logging
+import logging
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 
@@ -8,13 +8,13 @@ from src.schemas.user import UserBase
 from src.models.user import User as UserModel 
 from src.core.security import hash_password, get_token
 
-# logger = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 user_router = APIRouter(prefix="/users", tags=["users"])
 
 @user_router.post("/register", status_code=status.HTTP_201_CREATED)
 def new_user_registration (data:UserRegistrationIn, db: DbSession) -> dict[str, str]:
 
-    # logger.info("Start new_user_registration")
+    logger.info("Start new_user_registration")
     # alter code: 
     # user = UserModel(**data.model_dump(exclude={"password"}), hashed_pass = hash_password(data.password)) 
     user = UserModel(name=data.name, surname=data.surname, 
@@ -23,7 +23,7 @@ def new_user_registration (data:UserRegistrationIn, db: DbSession) -> dict[str, 
     try: 
         db.commit()
     except IntegrityError as exc:
-        # logger.error("new_user_registration, IntegrityError: %s ", exc)
+        logger.error("new_user_registration, IntegrityError: %s ", exc)
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already exists") from exc
 
@@ -33,5 +33,5 @@ def new_user_registration (data:UserRegistrationIn, db: DbSession) -> dict[str, 
 
 @user_router.post("/login", response_model=UserLoginOut, status_code=status.HTTP_200_OK)
 def user_login (data:UserLoginIn, db: DbSession) -> UserLoginOut:
-    # logger.info("start user_login")
+    logger.info("start user_login")
     return get_token(data.email, data.password, db)
