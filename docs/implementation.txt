@@ -32,23 +32,26 @@ BE (use FastAPI + TypeHints):
 	+++ create SQL DB connection
 	--- create NOSQL DB connection
 	--- create API for tasks:
-	    +++ create_new_task
-      +++ user_login
+	    +++ user_login
       +++ user_registration
       ++- create_new_task
-      --- start_task
-      --- finish_task
-      --- change_task
-      --- delete_task  
+      ++- change_task
+      --- delete_task 
+          --- soft
+          --- hard  
 	++- logging
-	+-- routers
-		++- Swagger aligned
-		++- groups
+	++- routers
+      ++- users
+      ++- tasks
+	++- Swagger aligned
 	--- unit tests
-	--- security checks
+	--- security checks for operations
+      --- 
 	+++ .env
 	+++ .gitignore
-	--- rate limits functionality
+	--- limitations
+      --- rate limits functionality
+      --- CORS
 	--- pagination
 	--- filtering
 	--- sorting
@@ -66,15 +69,20 @@ BE (use FastAPI + TypeHints):
 		
 SQL DB:
 	--- tables
-		--- tasks
-		--- task history
-		--- users/roles
+		++- tasks
+		++- users
+    --- task history
+		--- roles
 	--- roles
-		--- admin
-		--- junior
-		--- middle
-		--- senior
-		--- manager		
+		app
+      --- junior
+      --- middle
+      --- senior
+      --- teemlead
+    dba
+      --- sadmin
+      --- admin
+      --- user
 	
 NOSQL DB:
 	--- collections

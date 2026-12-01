@@ -9,7 +9,7 @@ from src.db.postgresql import DbSession
 from src.core.helper import to_utc
 
 logger = logging.getLogger(__name__)
-task_router = APIRouter(prefix="/tasks", tags=["tasks"])
+task_router = APIRouter(prefix="/api/v1/tasks", tags=["tasks"])
 
 
 @task_router.post("/", response_model=TaskCreateOut, status_code=status.HTTP_201_CREATED)
@@ -28,7 +28,7 @@ def create_new_task(data: TaskCreateIn, db: DbSession) -> TaskCreateOut:
     
     return TaskCreateOut(id=new_task.id, created_at=new_task.created_at)
 
-@task_router.patch("/{task_id}", status_code=status.HTTP_200_OK)
+@task_router.patch("/{task_id}/status", status_code=status.HTTP_200_OK)
 def change_task (task_id: int, data: TaskChangeIn, db: DbSession) -> None:
     detected_task = db.get(TaskModel, task_id)
     if detected_task is None:
@@ -63,6 +63,9 @@ def change_task (task_id: int, data: TaskChangeIn, db: DbSession) -> None:
 
     if data.severity is not None:
         detected_task.severity = data.severity
+
+    if data.status is not None:
+        detected_task.status = data.status
 
     if data.deadline is not None:
         deadline = to_utc(data.deadline)
