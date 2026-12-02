@@ -1,10 +1,15 @@
 import logging
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Depends
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timezone
 
 from src.schemas.task import TaskCreateIn, TaskCreateOut, TaskChangeIn
 from src.models.task import Task as TaskModel
+from src.models.user import User as UserModel
+from src.core.security import require_permissions, get_current_user, ensure_user_permissions
+from src.core.enums import Permissions
+
+
 from src.db.postgresql import DbSession
 from src.core.helper import to_utc
 
@@ -12,8 +17,10 @@ logger = logging.getLogger(__name__)
 task_router = APIRouter(prefix="/api/v1/tasks", tags=["tasks"])
 
 
-@task_router.post("/", response_model=TaskCreateOut, status_code=status.HTTP_201_CREATED)
+@task_router.post("/", response_model=TaskCreateOut, status_code=status.HTTP_201_CREATED, 
+                  dependencies=[Depends(require_permissions(Permissions.TASK_CREATE))])
 def create_new_task(data: TaskCreateIn, db: DbSession) -> TaskCreateOut:
+    logger.info("Start create_new_task")
     new_task = TaskModel(**data.model_dump())
     db.add(new_task)
     try:
@@ -28,21 +35,27 @@ def create_new_task(data: TaskCreateIn, db: DbSession) -> TaskCreateOut:
     
     return TaskCreateOut(id=new_task.id, created_at=new_task.created_at)
 
+
 @task_router.patch("/{task_id}/status", status_code=status.HTTP_200_OK)
-def change_task (task_id: int, data: TaskChangeIn, db: DbSession) -> None:
+def change_task (task_id: int, data: TaskChangeIn, db: DbSession, current_user: UserModel = Depends(get_current_user)) -> None:
+    logger.info("Start change_task")
+    
     detected_task = db.get(TaskModel, task_id)
     if detected_task is None:
         logger.warning("change_task, Task with id = %s not found", task_id)
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
 
+    need_perm = set()
     if data.started_at is not None:
+        need_perm.add(Permissions.TASK_EDIT_STATUS)
         started_at = to_utc(data.started_at)
         if detected_task.started_at is None:
             detected_task.started_at = started_at
         else:
             logger.warning("change_task, task %s already started", task_id)
 
-    if data.finished_at is not None:        
+    if data.finished_at is not None:
+        need_perm.add(Permissions.TASK_EDIT_STATUS)
         finished_at = to_utc(data.finished_at)
         if detected_task.started_at is None:
             now = datetime.now(timezone.utc)
@@ -53,27 +66,35 @@ def change_task (task_id: int, data: TaskChangeIn, db: DbSession) -> None:
         detected_task.finished_at = finished_at
 
     if data.owner is not None:
+        need_perm.add(Permissions.TASK_EDIT_OWNER)
         detected_task.owner = data.owner
 
     if data.title is not None:
+        need_perm.add(Permissions.TASK_EDIT_CONTENT)
         detected_task.title = data.title
 
     if data.content is not None:
+        need_perm.add(Permissions.TASK_EDIT_CONTENT)
         detected_task.content = data.content
 
     if data.severity is not None:
+        need_perm.add(Permissions.TASK_EDIT_SEVERITY)
         detected_task.severity = data.severity
 
     if data.status is not None:
+        need_perm.add(Permissions.TASK_EDIT_STATUS)
         detected_task.status = data.status
 
     if data.deadline is not None:
+        need_perm.add(Permissions.TASK_EDIT_DEADLINE)
         deadline = to_utc(data.deadline)
         if detected_task.started_at is not None and deadline < detected_task.started_at:
             logger.warning("change_task, task %s deadline before started_at!", task_id)
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, 
                             detail="You try to set the deadline BEFORE the task was started!")
         detected_task.deadline = deadline
+
+    ensure_user_permissions(current_user, need_perm)
     
     try:
         db.commit()

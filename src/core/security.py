@@ -1,35 +1,41 @@
 import logging
 from pwdlib import PasswordHash
-from fastapi import HTTPException
+from fastapi import Depends, HTTPException, status
 from datetime import datetime, timedelta, timezone
 import jwt
-from starlette.status import *
+from sqlalchemy import select
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from src.models.user import User as UserModel
 from src.schemas.user import UserLoginOut
 from src.db.postgresql import DbSession
 from src.core.config import settings 
+from src.core.enums import Permissions, USER_PERMISSION, UserLevel
 
 logger = logging.getLogger(__name__)
 hasher = PasswordHash.recommended()
-
+sec_scheme = HTTPBearer()
 
 def hash_password(password: str) -> str:
     return hasher.hash(password)
 
+
 def get_user_by_pass(username: str, password: str, db: DbSession) -> UserModel:
     detected_user = db.query(UserModel).filter(UserModel.username == username).first()
+
+    logger.info("User id = %s, level = %s", detected_user.id, detected_user.lvl)
     
     if detected_user is None:
         logger.error("User not found")
-        raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     if not hasher.verify(password, detected_user.hashed_pass):
         logger.error("Wrong password")
-        raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail="Wrong password")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Wrong password")
 
     return detected_user
-        
+
+
 def produce_new_token (user: UserModel) -> str:
     logger.info("Start produce_new_token")
     payload = { 
@@ -40,9 +46,66 @@ def produce_new_token (user: UserModel) -> str:
     }
     return jwt.encode(payload, settings.AUTH_SECRET_KEY, algorithm=settings.AUTH_ALGORITHM)
 
+
 def get_token(username:str, password:str, db: DbSession) -> UserLoginOut:
-    logger.info("Start get_token")
+    logger.debug("Start get_token")
     user = get_user_by_pass (username, password, db)
     new_token = produce_new_token(user)
     
     return UserLoginOut(token=new_token)
+
+
+def decode_auth_token(token: str) -> dict :
+    try:
+        payload = jwt.decode(token, settings.AUTH_SECRET_KEY, algorithms=[settings.AUTH_ALGORITHM])
+    except jwt.PyJWTError as exc:
+        logger.error ("Error while decode token: %s ", exc.orig)
+        raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail="Error while decode token") from exc
+
+    exp = payload.get("exp")
+    if exp is not None and datetime.now(timezone.utc).timestamp() > exp:
+        logger.warning ("Token expired")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+
+    return payload
+
+def get_current_user (db: DbSession, creds: HTTPAuthorizationCredentials = Depends(sec_scheme)) -> UserModel:
+    logger.debug("Start get_current_user")
+
+    token_payload = decode_auth_token(creds.credentials)
+    uname = token_payload.get("username")
+    if uname is None:
+        logger.error("Missing username clause in token")
+        raise HTTPException (status_code=status.HTTP_401_UNAUTHORIZED, 
+                            detail="Invalid token payload",
+                            headers={"WWW-Authenticate": "Bearer"})
+        
+    stmt = select(UserModel).where(UserModel.username == uname)
+    user = db.scalar(stmt)
+
+    if user is None:
+        logger.error("Fake token - no such user in DB")
+        raise HTTPException (status_code=status.HTTP_401_UNAUTHORIZED, 
+                            detail="User not found", 
+                            headers={"WWW-Authenticate": "Bearer"})
+
+    return user
+
+
+def require_permissions(*permissions: Permissions):
+    required = set(permissions)
+
+    def dependency(current_user: UserModel = Depends(get_current_user)) -> UserModel:
+        ensure_user_permissions(current_user, required)
+        return current_user
+
+    return dependency
+
+
+def ensure_user_permissions (user: UserModel, required_permissions: set[Permissions]) -> None:
+    logger.debug ("Start ensure_user_permissions, user_id=%s, access_level=%s", user.id, user.lvl)
+    allowed_to_user = USER_PERMISSION.get(UserLevel(user.lvl))
+    if not required_permissions.issubset(allowed_to_user):
+        logger.error("User has no enough permissions!")
+        logger.debug("Allowed: %s\nNeeded:%s", allowed_to_user, required_permissions)
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")

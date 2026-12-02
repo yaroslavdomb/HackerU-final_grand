@@ -18,3 +18,43 @@ class DBRole(StrEnum):
     USER = "User"
     ADMIN = "Admin"
     SADMIN = "Supervizer"
+
+class Permissions(StrEnum):
+    TASK_READ = "task:read"
+    TASK_CREATE = "task:create"
+    TASK_EDIT_CONTENT = "task:edit_content"
+    TASK_EDIT_STATUS = "task:edit_status"
+    TASK_EDIT_DEADLINE = "task:edit_deadline"
+    TASK_EDIT_OWNER = "task:edit_owner"
+    TASK_EDIT_SEVERITY = "task:edit_severity"
+    TASK_DELETE = "task:delete"
+    TASK_APPROVE = "task:approve"
+    TASK_CANCEL = "task:cancell"
+
+USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
+    UserLevel.JUNIOR: {
+        Permissions.TASK_READ,
+        Permissions.TASK_EDIT_CONTENT,
+    },
+    UserLevel.MIDDLE: {
+        Permissions.TASK_READ,
+        Permissions.TASK_EDIT_CONTENT,
+        Permissions.TASK_EDIT_STATUS,
+        Permissions.TASK_EDIT_SEVERITY,
+    },
+    UserLevel.SENIOR: {
+        Permissions.TASK_READ,
+        Permissions.TASK_EDIT_CONTENT,
+        Permissions.TASK_EDIT_STATUS,
+        Permissions.TASK_EDIT_SEVERITY,
+        Permissions.TASK_EDIT_DEADLINE,
+        Permissions.TASK_EDIT_OWNER,
+        Permissions.TASK_CREATE,
+        Permissions.TASK_APPROVE,
+    },
+    UserLevel.TLEAD: set(Permissions)
+}
+
+EXTRA_CONDITION: dict[TaskStatus, Permissions] = {
+    TaskStatus.CANCELLED: Permissions.TASK_CANCEL,
+}
