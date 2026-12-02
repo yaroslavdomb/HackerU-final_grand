@@ -39,4 +39,8 @@ uv add pwdlib pwdlib[argon2]
 uv run alembic revision --autogenerate -m "update user with pass"
 uv run alembic upgrade head
 uv add email_validator        # workign with email validation
-uv add pyjwt                  # workign with JWT 
+uv add pyjwt                  # workign with JWT
+
+
+NOSQL
+uv add pymongo

@@ -14,16 +14,16 @@ auth_router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 @auth_router.post("/register", status_code=status.HTTP_201_CREATED)
 def new_user_registration (data:UserRegistrationIn, db: DbSession) -> dict[str, str]:
 
-    logger.info("Start new_user_registration")
+    logger.debug("Start new_user_registration")
     # alter code: 
     # user = UserModel(**data.model_dump(exclude={"password"}), hashed_pass = hash_password(data.password)) 
     user = UserModel(name=data.name, surname=data.surname, username=data.username,
-                     email=data.email, phone=data.phone, hashed_pass=hash_password(data.password))
+                    email=data.email, phone=data.phone, hashed_pass=hash_password(data.password))
     db.add(user)
     try: 
         db.commit()
     except IntegrityError as exc:
-        logger.error("new_user_registration, IntegrityError: %s ", exc)
+        logger.error("new_user_registration, IntegrityError: %s ", exc.orig)
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already exists") from exc
 

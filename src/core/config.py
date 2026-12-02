@@ -6,6 +6,9 @@ class Settings(BaseSettings):
     AUTH_ALGORITHM: str
     AUTH_SEC_KEY_EXP_MIN: int
     POSTGRE_URL: str
+    MONGO_URL: str
+    MONGO_DB_NAME: str
+    MONGO_SELECT_TIME_MS: int
 
     # extra="ignore" = what to do with additional fields that are not defined above
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
