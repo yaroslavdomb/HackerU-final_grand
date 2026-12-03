@@ -36,9 +36,9 @@ BE (use FastAPI + TypeHints):
       +++ user_registration
       +++ create_new_task
       +++ change_task
-      --- delete_task 
-          --- soft
-          --- hard  
+      +++ delete_task 
+          +++ soft
+          +++ hard  
 	++- logging
 	++- routers
       ++- users
