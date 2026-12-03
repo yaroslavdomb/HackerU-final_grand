@@ -12,3 +12,6 @@ wheels/
 # secrets
 .env
 !.env.example
+
+# tests
+src/tests
