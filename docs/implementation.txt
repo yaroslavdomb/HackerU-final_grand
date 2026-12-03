@@ -30,8 +30,7 @@ UI (use React + TS):
 BE (use FastAPI + TypeHints):
 	--- create UI connection
 	+++ create SQL DB connection
-	--- create NOSQL DB connection
-      --- 
+	+++ create NOSQL DB connection
 	--- create API for tasks:
 	    +++ user_login
       +++ user_registration
@@ -44,6 +43,7 @@ BE (use FastAPI + TypeHints):
 	++- routers
       ++- users
       ++- tasks
+      ++- admin
 	++- Swagger aligned
 	--- unit tests
 	--- security checks for operations
@@ -87,7 +87,7 @@ SQL DB:
 	
 NOSQL DB (python_final_proj):
 	--- collections (python_proj_logs)
-		--- user_actions_log
+		+++ user_actions_log
 		--- test_actions_log
 		--- migrations_log
 		--- deleted_tasks_arc

@@ -23,7 +23,6 @@ def detect_collection_name(path: str) -> str | None:
 def has_sensitive_info (path: str) -> bool:
     return any(curr_path in path for curr_path in SENSITIVE_INFO)
 
-
 def mask_sensitive_info(body: object) -> object:
     if not isinstance(body, dict):
         return body

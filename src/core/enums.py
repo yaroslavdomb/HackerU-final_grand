@@ -13,11 +13,7 @@ class UserLevel(StrEnum):
     MIDDLE = "Middle"
     SENIOR = "Senior"
     TLEAD = "TeamLead"
-
-class DBRole(StrEnum):
-    USER = "User"
     ADMIN = "Admin"
-    SADMIN = "Supervizer"
 
 class Permissions(StrEnum):
     TASK_READ = "task:read"
@@ -30,8 +26,12 @@ class Permissions(StrEnum):
     TASK_DELETE = "task:delete"
     TASK_APPROVE = "task:approve"
     TASK_CANCEL = "task:cancell"
+    ROLE_CHANGE = "role:change"
 
 USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
+    UserLevel.ADMIN: {
+            Permissions.ROLE_CHANGE,
+        },
     UserLevel.JUNIOR: {
         Permissions.TASK_READ,
         Permissions.TASK_EDIT_CONTENT,

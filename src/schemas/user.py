@@ -42,4 +42,12 @@ class UserProfileOut (UserBase):
     id: int
     created_at: datetime
     lvl: UserLevel
-    
+
+class UserLevelUpdateIn(BaseModel):
+    lvl: UserLevel
+    reason: str | None = None
+
+class UserLevelUpdateOut(BaseModel):
+    username: NameStr
+    old_lvl: UserLevel
+    new_lvl: UserLevel

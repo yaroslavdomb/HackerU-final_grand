@@ -2,6 +2,8 @@ import logging
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timezone
+from sqlalchemy import select, delete
+from sqlalchemy.exc import SQLAlchemyError
 
 from src.schemas.task import TaskCreateIn, TaskCreateOut, TaskChangeIn
 from src.models.task import Task as TaskModel
@@ -103,3 +105,40 @@ def change_task (task_id: int, data: TaskChangeIn, db: DbSession, current_user: 
         db.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, 
                             detail="Was not able to update task") from exc
+
+
+@task_router.delete("/{task_id}", status_code=status.HTTP_200_OK)
+def delete_task (task_id: int, db: DbSession, hard_mode:bool=True, current_user: UserModel = Depends(get_current_user)) -> None:
+    
+    need_perm = set()
+    need_perm.add(Permissions.TASK_DELETE)
+    ensure_user_permissions(current_user, need_perm)
+    
+    if hard_mode:
+        stmt = select(TaskModel).where(TaskModel.id == task_id)
+        task_found = db.scalar(stmt)
+
+        if task_found is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+
+        try:
+          db.delete(task_found)
+          db.commit()
+        except SQLAlchemyError:
+          logger.error(f"Failed to delete task {task_id}, hard mode")
+          db.rollback()
+          raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete task")
+
+    else:
+        stmt = delete(TaskModel).where(TaskModel.id == task_id)
+        result = db.execute(stmt)
+        try:            
+            db.commit()
+        except SQLAlchemyError:
+            logger.error(f"Failed to delete task {task_id}, soft mode")
+            db.rollback()
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete task")
+        db.commit()
+
+        if result.rowcount == 0:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
