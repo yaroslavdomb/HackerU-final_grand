@@ -1,19 +1,29 @@
 import logging
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from fastapi.middleware.cors import CORSMiddleware
 
-
+from src.core.config import settings
 from src.core.logging_config import setup_logging
 from src.routers.user import user_router
 from src.routers.task import task_router
 from src.routers.auth import auth_router
 from src.routers.admin import admin_router
 from src.middleware.audit import ActionsLogMiddleware
+from src.core.security import require_allowed_origin
+from src.middleware.rate_limit import ErrorRateLimitMiddleware
 
 
 setup_logging(level=logging.DEBUG)
 
-app = FastAPI()
+app = FastAPI(dependencies=[Depends(require_allowed_origin)])
 
+# order of the middlewares grant max logging of all the actions occurs with the system
+app.add_middleware(CORSMiddleware, 
+                    allow_origins=settings.CORS_ORIGINS, 
+                    allow_credentials=True,
+                    allow_methods=settings.CORS_METHODS, 
+                    allow_headers=settings.CORS_HEADERS)
+app.add_middleware(ErrorRateLimitMiddleware)
 app.add_middleware(ActionsLogMiddleware)
 
 app.include_router(auth_router)

@@ -46,7 +46,7 @@ BE (use FastAPI + TypeHints):
       ++- admin
 	++- Swagger aligned
 	--- unit tests
-	--- security checks for operations
+	++- security checks for operations
       --- 
 	+++ .env
 	+++ .gitignore
@@ -93,3 +93,4 @@ NOSQL DB (python_final_proj):
 		--- deleted_tasks_arc
 		
 	--- saving into archive(DB) on deletion
+

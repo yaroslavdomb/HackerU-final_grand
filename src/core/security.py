@@ -1,6 +1,6 @@
 import logging
 from pwdlib import PasswordHash
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Request
 from datetime import datetime, timedelta, timezone
 import jwt
 from sqlalchemy import select
@@ -109,3 +109,12 @@ def ensure_user_permissions (user: UserModel, required_permissions: set[Permissi
         logger.error("User has no enough permissions!")
         logger.debug("Allowed: %s\nNeeded:%s", allowed_to_user, required_permissions)
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+
+
+def verify_origin(request: Request, allowed_origins: list[str]) -> None:
+    origin = request.headers.get("origin")
+    if origin is not None and origin not in allowed_origins:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Origin not allowed")
+
+def require_allowed_origin(request: Request) -> None:
+    verify_origin(request, settings.CORS_ORIGINS)

@@ -5,10 +5,20 @@ class Settings(BaseSettings):
     AUTH_SECRET_KEY: str
     AUTH_ALGORITHM: str
     AUTH_SEC_KEY_EXP_MIN: int
+    
     POSTGRE_URL: str
+
     MONGO_URL: str
     MONGO_DB_NAME: str
     MONGO_SELECT_TIME_MS: int
+    
+    CORS_ORIGINS: list[str]
+    CORS_METHODS: list[str]
+    CORS_HEADERS: list[str]
+    
+    ACCESS_FAILED_ATTEMPTS_LIMIT: int
+    ACCESS_BLOCK_DURATION_SECONDS: int
+    
 
     # extra="ignore" = what to do with additional fields that are not defined above
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
