@@ -32,7 +32,27 @@ There are **4** non-admin roles in the application:
 - **Database:** `python_final_proj`
 - **Tables:**
   - `users`
+    - `id`(auto, can't be changed through API)
+    - `username`
+    - `name`
+    - `surname`
+    - `lvl`
+    - `phone`
+    - `email`
+    - `hashed_pass`
+    - `created_at`(auto, can't be changed through API)
   - `tasks`
+    - `id`(auto, can't be changed through API)
+    - `title` (anyone)
+    - `owner` (Senior+)
+    - `content` (anyone)
+    - `created_at` (auto, can't be changed through API)
+    - `created_by` (can't be changed through API)
+    - `started_at` (Senior+)
+    - `finished_at` (Senior+)
+    - `severity` (Moddle+)
+    - `deadline` (TeamLead only!!!)
+    - `status` (Moddle+)
 
 ### NoSQL Database — MongoDB 8.14
 
@@ -40,3 +60,13 @@ There are **4** non-admin roles in the application:
 - **Collections:**
   - `admin_actions_logs`
   - `users_actions_logs`
+    - `id` (auto)
+    - `method`
+    - `path`
+    - `query_params`
+    - `input` (request body, sensitive info, like 'password' field, will be masked)
+    - `err_details` (if exist)
+    - `status_code`
+    - `executed_at` (UTC)
+    - `user_name` (actual | 'Unregistered')
+    - `user_level` (actual | 'Unregistered')
