@@ -112,7 +112,9 @@ def ensure_user_permissions (user: UserModel, required_permissions: set[Permissi
 
 
 def verify_origin(request: Request, allowed_origins: list[str]) -> None:
+    logger.debug("Origin_allowed: %s", allowed_origins)
     origin = request.headers.get("origin")
+    logger.debug("Origin = %s", origin)
     if origin is not None and origin not in allowed_origins:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Origin not allowed")
 

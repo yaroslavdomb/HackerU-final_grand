@@ -32,6 +32,8 @@ BE (use FastAPI + TypeHints):
 	+++ create SQL DB connection
 	+++ create NOSQL DB connection
 	--- create API for tasks:
+      +++ get_tasks
+      --- get_single_task
 	    +++ user_login
       +++ user_registration
       +++ create_new_task
@@ -44,18 +46,17 @@ BE (use FastAPI + TypeHints):
       ++- users
       ++- tasks
       ++- admin
-	++- Swagger aligned
-	--- unit tests
+	++- Swagger aligned	
 	++- security checks for operations
-      --- 
 	+++ .env
 	+++ .gitignore
-	--- limitations
-      --- rate limits functionality
-      --- CORS
-	--- pagination
-	--- filtering
-	--- sorting
+	+++ limitations
+      +++ rate limits functionality
+      +++ CORS
+  --- unit tests
+	+++ pagination
+	+++ filtering
+	+++ sorting
 	--- export 
 		--- check limitations		
 		--- into csv
@@ -65,8 +66,6 @@ BE (use FastAPI + TypeHints):
 		--- from csv
 		--- from txt
 	--- caching inMemory
-	--- CORS
-	--- 
 		
 SQL DB:
 	--- tables
@@ -88,9 +87,14 @@ SQL DB:
 NOSQL DB (python_final_proj):
 	--- collections (python_proj_logs)
 		+++ user_actions_log
+    +++ admin_actions_log
 		--- test_actions_log
 		--- migrations_log
 		--- deleted_tasks_arc
 		
 	--- saving into archive(DB) on deletion
 
+TESTING
+  --- automated population of SQL DB
+      --- 4 types of user
+      --- 15 tasks per each of users 
