@@ -32,11 +32,12 @@ BE (use FastAPI + TypeHints):
 	+++ create SQL DB connection
 	+++ create NOSQL DB connection
   +++ create service level
-	++- create API for tasks:
+	+++ create API for tasks:
       +++ get_multiple_tasks
       +++ get_single_task
 	    +++ user_login
       +++ user_registration
+      +++ user_profile
       +++ create_new_task
       +++ change_task
       +++ delete_task 

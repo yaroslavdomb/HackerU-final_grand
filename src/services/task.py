@@ -1,7 +1,6 @@
 import logging
 import math
 from datetime import datetime, timezone
-
 from sqlalchemy import asc, delete, desc, func, or_, select, Select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
