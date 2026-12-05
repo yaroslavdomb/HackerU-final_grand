@@ -1,0 +1,92 @@
+import logging
+from typing import Any
+
+from pymongo.errors import PyMongoError
+from sqlalchemy import inspect, select, text
+from sqlalchemy.exc import SQLAlchemyError
+
+from src.core.enums import Permissions
+from src.core.security import ensure_user_permissions
+from src.db.mongo import MongoDb, client
+from src.db.postgresql import DbSession
+from src.models.user import User as UserModel
+from src.schemas.user import UserLevelUpdateIn, UserLevelUpdateOut
+
+logger = logging.getLogger(__name__)
+
+
+class HealthCheckError(Exception):
+    pass
+
+
+class UserNotFoundError(Exception):
+    pass
+
+
+class UserLevelUpdateError(Exception):
+    pass
+
+
+class AdminService:
+    def __init__(self, pg_db: DbSession, mongo_db: MongoDb) -> None:
+        self.pg_db = pg_db
+        self.mongo_db = mongo_db
+
+
+    def check_mongo_health(self) -> dict[str, Any]:
+        logger.debug("Start check_mongo_health service")
+        try:
+            client.admin.command("ping")
+            self.mongo_db.command("ping")
+            return {
+                "status": "ok",
+                "database": self.mongo_db.name,
+                "collections": self.mongo_db.list_collection_names(),
+            }
+        except PyMongoError as exc:
+            logger.error("PyMongoError: %s", exc)
+            raise HealthCheckError(f"MongoDB connection failed: {exc}") from exc
+
+
+    def check_postgres_health(self) -> dict[str, Any]:
+        logger.debug("Start check_postgres_health service")
+        try:
+            self.pg_db.execute(text("SELECT 1"))
+            inspector = inspect(self.pg_db.bind)
+            tables = inspector.get_table_names() if inspector else []
+            return {
+                "status": "ok",
+                "database": self.pg_db.bind.engine.url.database if self.pg_db.bind else None,
+                "tables": tables,
+            }
+        except SQLAlchemyError as exc:
+            logger.error("SQLAlchemyError: %s", exc)
+            raise HealthCheckError(f"PostgreSQL connection failed: {exc}") from exc
+
+
+    def update_user_level(
+        self,
+        user_name: str,
+        data: UserLevelUpdateIn,
+        current_user: UserModel,
+    ) -> UserLevelUpdateOut:
+        logger.debug("Start update_user_level service")
+
+        need_perm = {Permissions.ROLE_CHANGE}
+        ensure_user_permissions(current_user, need_perm)
+
+        user = self.pg_db.scalar(select(UserModel).where(UserModel.username == user_name))
+        if user is None:
+            logger.error("User not found")
+            raise UserNotFoundError("User not found")
+
+        previous_lvl = user.lvl
+        user.lvl = data.lvl
+        try:
+            self.pg_db.commit()
+        except SQLAlchemyError as exc:
+            logger.error("Failed to update user level: %s", exc)
+            self.pg_db.rollback()
+            raise UserLevelUpdateError("Failed to update user level") from exc
+
+        return UserLevelUpdateOut(username=user_name, new_lvl=data.lvl, old_lvl=previous_lvl)

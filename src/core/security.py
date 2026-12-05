@@ -108,7 +108,7 @@ def ensure_user_permissions (user: UserModel, required_permissions: set[Permissi
     if not required_permissions.issubset(allowed_to_user):
         logger.error("User has no enough permissions!")
         logger.debug("Allowed: %s\nNeeded:%s", allowed_to_user, required_permissions)
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden(has no enough permissions)")
 
 
 def verify_origin(request: Request, allowed_origins: list[str]) -> None:

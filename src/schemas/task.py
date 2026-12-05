@@ -15,19 +15,6 @@ RESERVED_QUERY_PARAMS = {
 class TaskBase (BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-class TaskFull(TaskBase):
-    id: int
-    title: str | None 
-    owner: int
-    content: str | None
-    created_at: datetime
-    created_by: int
-    started_at: datetime | None
-    finished_at: datetime | None
-    severity: int
-    deadline: datetime | None
-    status: TaskStatus
-
 class TaskCreateIn(TaskBase):
     title: str = Field(default="Default title", max_length=40)
     owner: int = Field(ge=1)
@@ -52,7 +39,20 @@ class TaskChangeIn (TaskBase):
     status: TaskStatus | None = None
 
 class TaskReadOut(TaskBase):
-    tasks: list[TaskFull]
+    id: int
+    title: str | None 
+    owner: int
+    content: str | None
+    created_at: datetime
+    created_by: int
+    started_at: datetime | None
+    finished_at: datetime | None
+    severity: int
+    deadline: datetime | None
+    status: TaskStatus
+
+class TasksReadOut(TaskBase):
+    tasks: list[TaskReadOut]
     page_info: PageInfo
 
 class TaskQueryParams(TaskBase):

@@ -1,31 +1,33 @@
 import logging
-from fastapi import APIRouter, HTTPException, status
-from sqlalchemy.exc import IntegrityError
 
-from src.schemas.user import UserRegistrationIn, UserLoginIn, UserLoginOut
+from fastapi import APIRouter, Depends, HTTPException, status
+
 from src.db.postgresql import DbSession
-from src.schemas.user import UserBase
-from src.models.user import User as UserModel 
-from src.core.security import hash_password, get_token
+from src.schemas.user import UserLoginIn, UserLoginOut, UserRegistrationIn
+from src.services.auth import AuthService, UserAlreadyExistsError
 
 logger = logging.getLogger(__name__)
 auth_router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
+
+def get_auth_service(db: DbSession) -> AuthService:
+    return AuthService(db=db)
+
+
 @auth_router.post("/register", status_code=status.HTTP_201_CREATED)
-def new_user_registration (data:UserRegistrationIn, db: DbSession) -> dict[str, str]:
+def new_user_registration(data: UserRegistrationIn, service: AuthService = Depends(get_auth_service)
+) -> dict[str, str]:
+    logger.debug("Start new_user_registration router")
 
-    logger.debug("Start new_user_registration")
-    # alter code: 
-    # user = UserModel(**data.model_dump(exclude={"password"}), hashed_pass = hash_password(data.password)) 
-    user = UserModel(name=data.name, surname=data.surname, username=data.username,
-                    email=data.email, phone=data.phone, hashed_pass=hash_password(data.password))
-    db.add(user)
-    try: 
-        db.commit()
-    except IntegrityError as exc:
-        logger.error("new_user_registration, IntegrityError: %s ", exc.orig)
-        db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already exists") from exc
+    try:
+        return service.register_user(data)
+    except UserAlreadyExistsError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
-    db.refresh(user, attribute_names=["id", "created_at"])
-    return {"msg":f"User with id = {user.id} created at {user.created_at}"}
+
+@auth_router.post("/login", response_model=UserLoginOut)
+def user_login(data: UserLoginIn, service: AuthService = Depends(get_auth_service)) -> UserLoginOut:
+    
+    logger.info("start user_login router")
+    
+    return service.login_user(data)

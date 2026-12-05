@@ -5,9 +5,8 @@
 From the beginning, there is only one user in the database:
 
 - **Role:** `Admin`
-- **Deletion:** Cannot be deleted through the API
-- **Role change:** Cannot have their role changed
 - **Credentials:** `Admin` / `Admin123!`
+- **Purpose:** Set the roles for any other users
 
 ## Roles and Permissions
 
@@ -70,3 +69,28 @@ There are **4** non-admin roles in the application:
     - `executed_at` (UTC)
     - `user_name` (actual | 'Unregistered')
     - `user_level` (actual | 'Unregistered')
+
+## APIs
+
+### Auth
+
+- **/api/v1/auth/register** = POST, new user registration
+
+### Users
+
+- **/api/v1/users/login** = POST
+- **/api/v1/users/{user_name}/profile** = GET
+
+### Tasks
+
+- **/api/v1/tasks/** = POST, create new task
+- **/api/v1/tasks/** = GET, all the tasks include filtering/sorting/pagination
+- **/api/v1/tasks/{task_id}** = PATCH
+- **/api/v1/tasks/{task_id}** = DELETE
+- **/api/v1/tasks/{task_id}** = GET
+
+### Admin
+
+- **/api/v1/admin/health/mongo** = GET
+- **/api/v1/admin/health/postgres** = GET
+- **/api/v1/admin/level/{user_name}** = PATCH, change role of user

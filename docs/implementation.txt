@@ -31,9 +31,10 @@ BE (use FastAPI + TypeHints):
 	--- create UI connection
 	+++ create SQL DB connection
 	+++ create NOSQL DB connection
-	--- create API for tasks:
-      +++ get_tasks
-      --- get_single_task
+  +++ create service level
+	++- create API for tasks:
+      +++ get_multiple_tasks
+      +++ get_single_task
 	    +++ user_login
       +++ user_registration
       +++ create_new_task
@@ -46,6 +47,7 @@ BE (use FastAPI + TypeHints):
       ++- users
       ++- tasks
       ++- admin
+      +++ auth
 	++- Swagger aligned	
 	++- security checks for operations
 	+++ .env
@@ -53,6 +55,7 @@ BE (use FastAPI + TypeHints):
 	+++ limitations
       +++ rate limits functionality
       +++ CORS
+  --- test data auto creation 
   --- unit tests
 	+++ pagination
 	+++ filtering
