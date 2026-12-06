@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.core.enums import Permissions
 from src.core.security import ensure_user_permissions
 from src.db.mongo import MongoDb
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
 from src.schemas.user import UserLevelUpdateIn, UserLevelUpdateOut
 
@@ -28,7 +28,7 @@ class UserLevelUpdateError(Exception):
 
 
 class AdminService:
-    def __init__(self, pg_db: DbSession, mongo_db: MongoDb) -> None:
+    def __init__(self, pg_db: PgSession, mongo_db: MongoDb) -> None:
         self.pg_db = pg_db
         self.mongo_db = mongo_db
 

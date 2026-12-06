@@ -2,7 +2,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.schemas.user import UserLoginIn, UserLoginOut, UserRegistrationIn
 from src.services.auth import AuthService, UserAlreadyExistsError
 
@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 auth_router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 
-def get_auth_service(db: DbSession) -> AuthService:
+def get_auth_service(db: PgSession) -> AuthService:
     return AuthService(db=db)
 
 

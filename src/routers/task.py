@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from src.core.enums import Permissions
 from src.core.security import get_current_user, require_permissions
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
 from src.schemas.task import (
     TaskChangeIn,
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 task_router = APIRouter(prefix="/api/v1/tasks", tags=["tasks"])
 
 
-def get_task_service(db: DbSession) -> TaskService:
+def get_task_service(db: PgSession) -> TaskService:
     return TaskService(db=db)
 
 

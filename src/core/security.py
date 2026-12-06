@@ -8,7 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from src.models.user import User as UserModel
 from src.schemas.user import UserLoginOut
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.core.config import settings 
 from src.core.enums import Permissions, USER_PERMISSION, UserLevel
 
@@ -20,7 +20,7 @@ def hash_password(password: str) -> str:
     return hasher.hash(password)
 
 
-def get_user_by_pass(username: str, password: str, db: DbSession) -> UserModel:
+def get_user_by_pass(username: str, password: str, db: PgSession) -> UserModel:
     detected_user = db.query(UserModel).filter(UserModel.username == username).first()
 
     logger.debug("User id = %s, level = %s", detected_user.id, detected_user.lvl)
@@ -47,7 +47,7 @@ def produce_new_token (user: UserModel) -> str:
     return jwt.encode(payload, settings.AUTH_SECRET_KEY, algorithm=settings.AUTH_ALGORITHM)
 
 
-def get_token(username:str, password:str, db: DbSession) -> UserLoginOut:
+def get_token(username:str, password:str, db: PgSession) -> UserLoginOut:
     logger.debug("Start get_token")
     user = get_user_by_pass (username, password, db)
     new_token = produce_new_token(user)
@@ -56,6 +56,7 @@ def get_token(username:str, password:str, db: DbSession) -> UserLoginOut:
 
 
 def decode_auth_token(token: str) -> dict :
+    logger.debug("Start decode_auth_token")
     try:
         payload = jwt.decode(token, settings.AUTH_SECRET_KEY, algorithms=[settings.AUTH_ALGORITHM])
     except jwt.PyJWTError as exc:
@@ -69,9 +70,9 @@ def decode_auth_token(token: str) -> dict :
 
     return payload
 
-def get_current_user (db: DbSession, creds: HTTPAuthorizationCredentials = Depends(sec_scheme)) -> UserModel:
-    logger.debug("Start get_current_user")
 
+def get_current_user (db: PgSession, creds: HTTPAuthorizationCredentials = Depends(sec_scheme)) -> UserModel:
+    logger.debug("Start get_current_user")
     token_payload = decode_auth_token(creds.credentials)
     uname = token_payload.get("username")
     if uname is None:
@@ -94,7 +95,6 @@ def get_current_user (db: DbSession, creds: HTTPAuthorizationCredentials = Depen
 
 def require_permissions(*permissions: Permissions):
     required = set(permissions)
-
     def dependency(current_user: UserModel = Depends(get_current_user)) -> UserModel:
         ensure_user_permissions(current_user, required)
         return current_user
@@ -117,6 +117,7 @@ def verify_origin(request: Request, allowed_origins: list[str]) -> None:
     logger.debug("Origin = %s", origin)
     if origin is not None and origin not in allowed_origins:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Origin not allowed")
+
 
 def require_allowed_origin(request: Request) -> None:
     verify_origin(request, settings.CORS_ORIGINS)

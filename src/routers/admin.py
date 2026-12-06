@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from src.core.security import get_current_user
 from src.db.mongo import MongoDb
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
 from src.schemas.user import UserLevelUpdateIn, UserLevelUpdateOut
 from src.services.admin import (
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 admin_router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 
 
-def get_admin_service(pg_db: DbSession, mongo_db: MongoDb) -> AdminService:
+def get_admin_service(pg_db: PgSession, mongo_db: MongoDb) -> AdminService:
     return AdminService(pg_db=pg_db, mongo_db=mongo_db)
 
 

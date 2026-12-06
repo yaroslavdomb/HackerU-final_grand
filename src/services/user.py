@@ -4,7 +4,7 @@ from sqlalchemy import select
 from datetime import datetime
 from typing import Any
 
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.db.mongo import MongoDb
 from src.models.user import User as UserModel
 from src.models.task import Task as TaskModel
@@ -22,7 +22,7 @@ class UserNotFoundError(Exception):
 #"executed_at": {"$gte": since}
 
 class UserService:
-    def __init__(self, pg_db: DbSession, mongo_db: MongoDb) -> None:
+    def __init__(self, pg_db: PgSession, mongo_db: MongoDb) -> None:
             self.pg_db = pg_db
             self.mongo_db = mongo_db
 

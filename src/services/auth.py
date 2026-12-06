@@ -3,7 +3,7 @@ import logging
 from sqlalchemy.exc import IntegrityError
 
 from src.core.security import get_token, hash_password
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
 from src.schemas.user import UserLoginIn, UserLoginOut, UserRegistrationIn
 
@@ -15,7 +15,7 @@ class UserAlreadyExistsError(Exception):
 
 
 class AuthService:
-    def __init__(self, db: DbSession) -> None:
+    def __init__(self, db: PgSession) -> None:
         self.db = db
 
     def register_user(self, data: UserRegistrationIn) -> dict[str, str]:

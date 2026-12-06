@@ -1,25 +1,55 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, DeclarativeBase, Session
-from typing import Annotated
-from fastapi import Depends
 from collections.abc import Generator
+from typing import Annotated
+
+from fastapi import Depends
+from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from src.core.config import settings
 
 
-DB_URL = settings.POSTGRE_URL
-
-engine = create_engine(DB_URL)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-
 class Base(DeclarativeBase):
     pass
 
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
-DbSession = Annotated[Session, Depends(get_db)]
+class PostgresManager:
+
+    def __init__(self, url: str) -> None:
+        self._url = url
+        self._engine: Engine | None = None
+        self._session_factory: sessionmaker[Session] | None = None
+
+    def _get_session_factory(self) -> sessionmaker[Session]:
+        if self._session_factory is None:
+            self._engine = create_engine(self._url)
+            self._session_factory = sessionmaker(
+                bind=self._engine,
+                autoflush=False,
+                autocommit=False,
+            )
+        return self._session_factory
+
+    def dispose(self) -> None:
+        if self._engine is not None:
+            self._engine.dispose()
+            self._engine = None
+            self._session_factory = None
+
+    def get_session(self) -> Generator[Session, None, None]:
+        
+        session_fac = self._get_session_factory()
+        session = session_fac()
+        try:
+            yield session
+        finally:
+            session.close()
+
+
+pg_manager = PostgresManager(url=settings.POSTGRE_URL)
+
+
+def get_session() -> Generator[Session, None, None]:
+    yield from pg_manager.get_session()
+
+
+PgSession = Annotated[Session, Depends(get_session)]

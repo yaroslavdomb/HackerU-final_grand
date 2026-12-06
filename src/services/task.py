@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from src.core.enums import Permissions
 from src.core.helper import to_utc
 from src.core.security import ensure_user_permissions
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.models.task import Task as TaskModel
 from src.models.user import User as UserModel
 from src.schemas.page import PageInfo
@@ -40,7 +40,7 @@ class TaskNotFoundError(Exception):
 
 
 class TaskService:
-    def __init__(self, db: DbSession) -> None:
+    def __init__(self, db: PgSession) -> None:
         self.db = db
 
     def create_task(self, data: TaskCreateIn) -> TaskCreateOut:

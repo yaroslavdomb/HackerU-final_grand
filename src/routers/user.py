@@ -2,7 +2,7 @@ import logging
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from src.db.postgresql import DbSession
+from src.db.postgresql import PgSession
 from src.db.mongo import MongoDb
 from src.schemas.user import UserProfileOut
 from src.services.user import UserNotFoundError, UserService
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 user_router = APIRouter(prefix="/api/v1/users", tags=["users"])
 
 
-def get_user_service(pg_db: DbSession, mongo_db: MongoDb) -> UserService:
+def get_user_service(pg_db: PgSession, mongo_db: MongoDb) -> UserService:
     return UserService(pg_db=pg_db, mongo_db=mongo_db)
 
 
