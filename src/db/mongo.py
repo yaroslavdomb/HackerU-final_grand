@@ -1,17 +1,42 @@
-from collections.abc import Generator
 from typing import Annotated
-
 from fastapi import Depends
 from pymongo import MongoClient
 from pymongo.database import Database
 
 from src.core.config import settings
 
-client = MongoClient(settings.MONGO_URL, serverSelectionTimeoutMS=settings.MONGO_SELECT_TIME_MS)
+
+class MongoManager:
+
+    def __init__(self, url: str, db_name: str, timeout_ms: int) -> None:
+        self._url = url
+        self._db_name = db_name
+        self._timeout_ms = timeout_ms
+        self._client: MongoClient | None = None
+
+    def connect(self) -> MongoClient:
+        if self._client is None:
+            self._client = MongoClient(self._url, serverSelectionTimeoutMS=self._timeout_ms)
+        return self._client
+
+    def close(self) -> None:
+        if self._client is not None:
+            self._client.close()
+            self._client = None
+
+    def get_database(self) -> Database:
+        return self.connect()[self._db_name]
 
 
-def get_mongo_db() -> Generator[Database, None, None]:
-    yield client[settings.MONGO_DB_NAME]
+mongo_manager = MongoManager(
+    url=settings.MONGO_URL,
+    db_name=settings.MONGO_DB_NAME,
+    timeout_ms=settings.MONGO_SELECT_TIME_MS,
+)
+
+
+def get_mongo_db() -> Database:
+    return mongo_manager.get_database()
 
 
 MongoDb = Annotated[Database, Depends(get_mongo_db)]

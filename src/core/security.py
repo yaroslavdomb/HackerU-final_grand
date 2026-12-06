@@ -23,7 +23,7 @@ def hash_password(password: str) -> str:
 def get_user_by_pass(username: str, password: str, db: DbSession) -> UserModel:
     detected_user = db.query(UserModel).filter(UserModel.username == username).first()
 
-    logger.info("User id = %s, level = %s", detected_user.id, detected_user.lvl)
+    logger.debug("User id = %s, level = %s", detected_user.id, detected_user.lvl)
     
     if detected_user is None:
         logger.error("User not found")
@@ -37,7 +37,7 @@ def get_user_by_pass(username: str, password: str, db: DbSession) -> UserModel:
 
 
 def produce_new_token (user: UserModel) -> str:
-    logger.info("Start produce_new_token")
+    logger.debug("Start produce_new_token")
     payload = { 
         "username": user.username, 
         "lvl": user.lvl,

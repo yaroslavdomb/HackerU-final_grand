@@ -1,9 +1,11 @@
 import logging
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.core.config import settings
 from src.core.logging_config import setup_logging
+from src.db.mongo import mongo_manager
 from src.routers.user import user_router
 from src.routers.task import task_router
 from src.routers.auth import auth_router
@@ -13,9 +15,15 @@ from src.core.security import require_allowed_origin
 from src.middleware.rate_limit import ErrorRateLimitMiddleware
 
 
-setup_logging(level=logging.DEBUG)
+setup_logging(level=logging.INFO)
 
-app = FastAPI(dependencies=[Depends(require_allowed_origin)])
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    mongo_manager.close()
+    
+
+app = FastAPI(lifespan=lifespan, dependencies=[Depends(require_allowed_origin)])
 
 # order of the middlewares grant max logging of all the actions occurs with the system
 app.add_middleware(CORSMiddleware, 

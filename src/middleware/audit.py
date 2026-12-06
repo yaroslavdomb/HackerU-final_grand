@@ -6,7 +6,7 @@ import json
 from starlette.responses import Response
 from typing import Any
 
-from src.db.mongo import client, settings
+from src.db.mongo import mongo_manager
 from src.core.security import decode_auth_token
 
 
@@ -102,7 +102,7 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
         user_level = token_payload["lvl"] if token_payload is not None else "Unregistered"
         
         try:
-            db = client[settings.MONGO_DB_NAME]
+            db = mongo_manager.get_database()
             db[collection_name].insert_one({
                     "method": request.method,
                     "path": path,

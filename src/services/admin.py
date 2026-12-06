@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.core.enums import Permissions
 from src.core.security import ensure_user_permissions
-from src.db.mongo import MongoDb, client
+from src.db.mongo import MongoDb
 from src.db.postgresql import DbSession
 from src.models.user import User as UserModel
 from src.schemas.user import UserLevelUpdateIn, UserLevelUpdateOut
@@ -34,42 +34,38 @@ class AdminService:
 
 
     def check_mongo_health(self) -> dict[str, Any]:
+        
         logger.debug("Start check_mongo_health service")
+        
         try:
-            client.admin.command("ping")
             self.mongo_db.command("ping")
-            return {
-                "status": "ok",
-                "database": self.mongo_db.name,
-                "collections": self.mongo_db.list_collection_names(),
-            }
+            collections = self.mongo_db.list_collection_names()
         except PyMongoError as exc:
             logger.error("PyMongoError: %s", exc)
             raise HealthCheckError(f"MongoDB connection failed: {exc}") from exc
 
+        return {"status": "ok", "database": self.mongo_db.name, "collections": collections}
+
 
     def check_postgres_health(self) -> dict[str, Any]:
+        
         logger.debug("Start check_postgres_health service")
+        
         try:
             self.pg_db.execute(text("SELECT 1"))
             inspector = inspect(self.pg_db.bind)
             tables = inspector.get_table_names() if inspector else []
-            return {
-                "status": "ok",
-                "database": self.pg_db.bind.engine.url.database if self.pg_db.bind else None,
-                "tables": tables,
-            }
+            dbs = self.pg_db.bind.engine.url.database if self.pg_db.bind else None,
+            
         except SQLAlchemyError as exc:
             logger.error("SQLAlchemyError: %s", exc)
             raise HealthCheckError(f"PostgreSQL connection failed: {exc}") from exc
+        
+        return {"status": "ok", "database": dbs, "tables": tables}
 
 
-    def update_user_level(
-        self,
-        user_name: str,
-        data: UserLevelUpdateIn,
-        current_user: UserModel,
-    ) -> UserLevelUpdateOut:
+    def update_user_level(self, user_name: str, data: UserLevelUpdateIn, current_user: UserModel) -> UserLevelUpdateOut:
+        
         logger.debug("Start update_user_level service")
 
         need_perm = {Permissions.ROLE_CHANGE}
