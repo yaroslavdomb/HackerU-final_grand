@@ -27,20 +27,26 @@ class Permissions(StrEnum):
     TASK_APPROVE = "task:approve"
     TASK_CANCEL = "task:cancell"
     ROLE_CHANGE = "role:change"
+    PROFILE_VIEW = "profile:view"
+    HEALTH_CHECK = "health:check"
 
 USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
     UserLevel.ADMIN: {
-            Permissions.ROLE_CHANGE,
-        },
+        Permissions.ROLE_CHANGE,
+        Permissions.PROFILE_VIEW,
+        Permissions.HEALTH_CHECK
+    },
     UserLevel.JUNIOR: {
         Permissions.TASK_READ,
         Permissions.TASK_EDIT_CONTENT,
+        Permissions.PROFILE_VIEW
     },
     UserLevel.MIDDLE: {
         Permissions.TASK_READ,
         Permissions.TASK_EDIT_CONTENT,
         Permissions.TASK_EDIT_STATUS,
         Permissions.TASK_EDIT_SEVERITY,
+        Permissions.PROFILE_VIEW
     },
     UserLevel.SENIOR: {
         Permissions.TASK_READ,
@@ -51,8 +57,21 @@ USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
         Permissions.TASK_EDIT_OWNER,
         Permissions.TASK_CREATE,
         Permissions.TASK_APPROVE,
+        Permissions.PROFILE_VIEW
     },
-    UserLevel.TLEAD: set(Permissions)
+    UserLevel.TLEAD: {
+        Permissions.TASK_READ,
+        Permissions.TASK_EDIT_CONTENT,
+        Permissions.TASK_EDIT_STATUS,
+        Permissions.TASK_EDIT_SEVERITY,
+        Permissions.TASK_EDIT_DEADLINE,
+        Permissions.TASK_EDIT_OWNER,
+        Permissions.TASK_CREATE,
+        Permissions.TASK_APPROVE,
+        Permissions.TASK_CANCEL,
+        Permissions.PROFILE_VIEW,
+        Permissions.HEALTH_CHECK
+    }
 }
 
 EXTRA_CONDITION: dict[TaskStatus, Permissions] = {

@@ -23,23 +23,23 @@ def get_admin_service(pg_db: PgSession, mongo_db: MongoDb) -> AdminService:
 
 
 @admin_router.get("/health/mongo")
-def check_mongo_connection(service: AdminService = Depends(get_admin_service)):
+def check_mongo_connection(service: AdminService = Depends(get_admin_service),  current_user: UserModel = Depends(get_current_user)):
     
     logger.debug("Start check_mongo_connection router")
     
     try:
-        return service.check_mongo_health()
+        return service.check_mongo_health(current_user)
     except HealthCheckError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
 
 @admin_router.get("/health/postgres")
-def check_postgres_connection(service: AdminService = Depends(get_admin_service)):
+def check_postgres_connection(service: AdminService = Depends(get_admin_service), current_user: UserModel = Depends(get_current_user)):
     
     logger.debug("Start check_mongo_connection router")
     
     try:
-        return service.check_postgres_health()
+        return service.check_postgres_health(current_user)
     except HealthCheckError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 

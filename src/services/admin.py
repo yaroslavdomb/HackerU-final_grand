@@ -33,9 +33,12 @@ class AdminService:
         self.mongo_db = mongo_db
 
 
-    def check_mongo_health(self) -> dict[str, Any]:
+    def check_mongo_health(self, current_user) -> dict[str, Any]:
         
         logger.debug("Start check_mongo_health service")
+
+        need_perm = {Permissions.HEALTH_CHECK}
+        ensure_user_permissions(current_user, need_perm)
         
         try:
             self.mongo_db.command("ping")
@@ -47,9 +50,12 @@ class AdminService:
         return {"status": "ok", "database": self.mongo_db.name, "collections": collections}
 
 
-    def check_postgres_health(self) -> dict[str, Any]:
+    def check_postgres_health(self, current_user) -> dict[str, Any]:
         
         logger.debug("Start check_postgres_health service")
+
+        need_perm = {Permissions.HEALTH_CHECK}
+        ensure_user_permissions(current_user, need_perm)
         
         try:
             self.pg_db.execute(text("SELECT 1"))
