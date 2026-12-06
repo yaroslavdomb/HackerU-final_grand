@@ -151,39 +151,25 @@ class TaskService:
             raise TaskEditionError("Was not able to update task") from exc
 
 
-    def delete_task(self, task_id: int, mode: bool, current_user: UserModel) -> None:
+    def delete_task(self, task_id: int, current_user: UserModel) -> None:
         
         logger.debug("Start delete_task service")
 
         needed_permissions = {Permissions.TASK_DELETE}
         ensure_user_permissions(current_user, needed_permissions)
 
-        if mode:
-            stmt = select(TaskModel).where(TaskModel.id == task_id)
-            task_found = self.db.scalar(stmt)
+        stmt = select(TaskModel).where(TaskModel.id == task_id)
+        task_found = self.db.scalar(stmt)
+        if task_found is None:
+            raise TaskNotFoundError("Task not found")
 
-            if task_found is None:
-                raise TaskNotFoundError("Task not found")
-
-            try:
-                self.db.delete(task_found)
-                self.db.commit()
-            except SQLAlchemyError as exc:
-                logger.error("Failed to delete task %s, hard mode", task_id)
-                self.db.rollback()
-                raise TaskDeletionError("Failed to delete task") from exc
-        else:
-            stmt = delete(TaskModel).where(TaskModel.id == task_id)
-            try:
-                result = self.db.execute(stmt)
-                self.db.commit()
-            except SQLAlchemyError as exc:
-                logger.error("Failed to delete task %s, soft mode", task_id)
-                self.db.rollback()
-                raise TaskDeletionError("Failed to delete task") from exc
-
-            if result.rowcount == 0:
-                raise TaskNotFoundError("Task not found")
+        try:
+            self.db.delete(task_found)
+            self.db.commit()
+        except SQLAlchemyError as exc:
+            logger.error("Failed to delete task %s, hard mode", task_id)
+            self.db.rollback()
+            raise TaskDeletionError("Failed to delete task") from exc
 
 
     def _add_search_clause(self, stmt: Select, params: TaskQueryParams) -> Select:

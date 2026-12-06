@@ -41,15 +41,15 @@ BE (use FastAPI + TypeHints):
       +++ create_new_task
       +++ change_task
       +++ delete_task 
-          +++ soft
-          +++ hard  
-	++- logging
-	++- routers
-      ++- users
-      ++- tasks
-      ++- admin
+          ??? soft
+          +++ hard
+	+++ logging
+	+++ routers
+      +++ users
+      +++ tasks
+      +++ admin
       +++ auth
-	++- Swagger aligned	
+	+++ Swagger aligned	
 	++- security checks for operations
 	+++ .env
 	+++ .gitignore

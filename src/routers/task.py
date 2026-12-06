@@ -58,13 +58,13 @@ def change_task( task_id: int, data: TaskChangeIn, current_user: UserModel = Dep
 
 
 @task_router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_task( task_id: int, mode: bool = True, current_user: UserModel = Depends(get_current_user),
+def delete_task( task_id: int, current_user: UserModel = Depends(get_current_user),
     service: TaskService = Depends(get_task_service)) -> None:
     
     logger.info("Start delete_task router")
     
     try:
-        return service.delete_task(task_id, mode, current_user)
+        return service.delete_task(task_id, current_user)
     except TaskNotFoundError as exc:
         raise HTTPException( status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except TaskDeletionError as exc:
