@@ -28,7 +28,7 @@ class AuthService:
         try:
             self.db.commit()
         except IntegrityError as exc:
-            logger.error("register_user, IntegrityError: %s", exc.orig)
+            logger.error(f"register_user, IntegrityError: {exc.orig}")
             self.db.rollback()
             raise UserAlreadyExistsError("User already exists") from exc
 

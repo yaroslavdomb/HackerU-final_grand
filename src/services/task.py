@@ -50,7 +50,7 @@ class TaskService:
         try:
             self.db.commit()
         except IntegrityError as exc:
-            logger.error("create_task, IntegrityError: %s", exc.orig)
+            logger.error(f"create_task, IntegrityError: {exc.orig}")
             self.db.rollback()
             raise TaskCreationError("Was not able to create a new task") from exc
 
@@ -84,21 +84,17 @@ class TaskService:
             if task.started_at is None:
                 task.started_at = started_at
             else:
-                logger.warning("change_task, task %s already started", task.id)
+                logger.warning(f"change_task, task {task.id} already started")
 
         if data.finished_at is not None:
             finished_at = to_utc(data.finished_at)
             if finished_at < task.created_at:
-                logger.error(
-                    "Finished time (%s) before task creation(%s)",
-                    finished_at,
-                    task.created_at,
-                )
+                logger.error(f"Finished time ({finished_at}) before task creation({task.created_at})")
                 raise TaskEditionError("Finished time before task creation")
             if task.started_at is None:
                 now = datetime.now(timezone.utc)
                 task.started_at = min(now, finished_at)
-                logger.warning("change_task, task %s marked as started!", task.id)
+                logger.warning(f"change_task, task {task.id} marked as started!")
             elif finished_at < task.started_at:
                 finished_at = task.started_at
             task.finished_at = finished_at
@@ -121,7 +117,7 @@ class TaskService:
         if data.deadline is not None:
             deadline = to_utc(data.deadline)
             if task.started_at is not None and deadline < task.started_at:
-                logger.warning("change_task, task %s deadline before started_at!", task.id)
+                logger.warning(f"change_task, task {task.id} deadline before started_at!")
                 raise TaskEditionError(
                     "You try to set the deadline BEFORE the task was started!"
                 )
@@ -138,7 +134,7 @@ class TaskService:
 
         task_to_update = self.db.get(TaskModel, task_id)
         if task_to_update is None:
-            logger.warning("change_task, Task with id = %s not found", task_id)
+            logger.warning(f"change_task, Task with id = {task_id} not found")
             raise TaskNotFoundError("Task not found")
 
         self._validate_changes_and_update(task_to_update, data)
@@ -146,7 +142,7 @@ class TaskService:
         try:
             self.db.commit()
         except IntegrityError as exc:
-            logger.error("change_task, IntegrityError: %s", exc.orig)
+            logger.error(f"change_task, IntegrityError: {exc.orig}")
             self.db.rollback()
             raise TaskEditionError("Was not able to update task") from exc
 
@@ -167,7 +163,7 @@ class TaskService:
             self.db.delete(task_found)
             self.db.commit()
         except SQLAlchemyError as exc:
-            logger.error("Failed to delete task %s, hard mode", task_id)
+            logger.error(f"Failed to delete task {task_id}, hard mode")
             self.db.rollback()
             raise TaskDeletionError("Failed to delete task") from exc
 

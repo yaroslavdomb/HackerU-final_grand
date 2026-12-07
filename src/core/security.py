@@ -21,13 +21,13 @@ def hash_password(password: str) -> str:
 
 
 def get_user_by_pass(username: str, password: str, db: PgSession) -> UserModel:
+    logger.debug("Start get_user_by_pass")
     detected_user = db.query(UserModel).filter(UserModel.username == username).first()
-
-    logger.debug("User id = %s, level = %s", detected_user.id, detected_user.lvl)
-    
     if detected_user is None:
-        logger.error("User not found")
+        logger.error(f"User with username='{username}' not found")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    logger.debug(f"User id = {detected_user.id}, level = {detected_user.lvl}")
 
     if not hasher.verify(password, detected_user.hashed_pass):
         logger.error("Wrong password")
@@ -107,14 +107,14 @@ def ensure_user_permissions (user: UserModel, required_permissions: set[Permissi
     allowed_to_user = USER_PERMISSION.get(UserLevel(user.lvl))
     if not required_permissions.issubset(allowed_to_user):
         logger.error("User has no enough permissions!")
-        logger.debug("Allowed: %s\nNeeded:%s", allowed_to_user, required_permissions)
+        logger.debug(f"Allowed: {allowed_to_user}\nNeeded:{required_permissions}")
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden(has no enough permissions)")
 
 
 def verify_origin(request: Request, allowed_origins: list[str]) -> None:
-    logger.debug("Origin_allowed: %s", allowed_origins)
+    logger.debug(f"Origin_allowed: {allowed_origins}")
     origin = request.headers.get("origin")
-    logger.debug("Origin = %s", origin)
+    logger.debug(f"Origin = {origin}")
     if origin is not None and origin not in allowed_origins:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Origin not allowed")
 

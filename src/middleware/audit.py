@@ -78,7 +78,7 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
         collection_name = detect_collection_name(path)
 
         if collection_name is None:
-            logger.debug("Skip the path: %s", path)
+            logger.debug(f"Skip the path: {path}")
             return await call_next(request)
 
         body = None

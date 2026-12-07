@@ -50,7 +50,7 @@ BE (use FastAPI + TypeHints):
       +++ admin
       +++ auth
 	+++ Swagger aligned	
-	++- security checks for operations
+	+++ security checks for operations
 	+++ .env
 	+++ .gitignore
 	+++ limitations
@@ -84,9 +84,7 @@ SQL DB:
       --- senior
       --- teemlead
     dba
-      --- sadmin
       --- admin
-      --- user
 	
 NOSQL DB (python_final_proj):
 	--- collections (python_proj_logs)

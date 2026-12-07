@@ -44,7 +44,7 @@ class AdminService:
             self.mongo_db.command("ping")
             collections = self.mongo_db.list_collection_names()
         except PyMongoError as exc:
-            logger.error("PyMongoError: %s", exc)
+            logger.error(f"PyMongoError: {exc}")
             raise HealthCheckError(f"MongoDB connection failed: {exc}") from exc
 
         return {"status": "ok", "database": self.mongo_db.name, "collections": collections}
@@ -64,7 +64,7 @@ class AdminService:
             dbs = self.pg_db.bind.engine.url.database if self.pg_db.bind else None,
             
         except SQLAlchemyError as exc:
-            logger.error("SQLAlchemyError: %s", exc)
+            logger.error(f"SQLAlchemyError: {exc}")
             raise HealthCheckError(f"PostgreSQL connection failed: {exc}") from exc
         
         return {"status": "ok", "database": dbs, "tables": tables}
@@ -87,7 +87,7 @@ class AdminService:
         try:
             self.pg_db.commit()
         except SQLAlchemyError as exc:
-            logger.error("Failed to update user level: %s", exc)
+            logger.error(f"Failed to update user level: {exc}")
             self.pg_db.rollback()
             raise UserLevelUpdateError("Failed to update user level") from exc
 
