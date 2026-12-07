@@ -93,15 +93,6 @@ def get_current_user (db: PgSession, creds: HTTPAuthorizationCredentials = Depen
     return user
 
 
-def require_permissions(*permissions: Permissions):
-    required = set(permissions)
-    def dependency(current_user: UserModel = Depends(get_current_user)) -> UserModel:
-        ensure_user_permissions(current_user, required)
-        return current_user
-
-    return dependency
-
-
 def ensure_user_permissions (user: UserModel, required_permissions: set[Permissions]) -> None:
     logger.debug ("Start ensure_user_permissions, user_id=%s, access_level=%s", user.id, user.lvl)
     allowed_to_user = USER_PERMISSION.get(UserLevel(user.lvl))

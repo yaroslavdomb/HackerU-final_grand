@@ -25,7 +25,7 @@ class Permissions(StrEnum):
     TASK_EDIT_SEVERITY = "task:edit_severity"
     TASK_DELETE = "task:delete"
     TASK_APPROVE = "task:approve"
-    TASK_CANCEL = "task:cancell"
+    TASK_CANCEL = "task:cancel"
     ROLE_CHANGE = "role:change"
     PROFILE_VIEW = "profile:view"
     HEALTH_CHECK = "health:check"
@@ -76,4 +76,5 @@ USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
 
 EXTRA_CONDITION: dict[TaskStatus, Permissions] = {
     TaskStatus.CANCELLED: Permissions.TASK_CANCEL,
+    TaskStatus.CLOSED: Permissions.TASK_APPROVE,
 }

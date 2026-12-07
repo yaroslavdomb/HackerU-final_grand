@@ -1,10 +1,8 @@
 import logging
 from typing import Annotated
-
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from src.core.enums import Permissions
-from src.core.security import get_current_user, require_permissions
+from src.core.security import get_current_user
 from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
 from src.schemas.task import (
@@ -31,24 +29,27 @@ def get_task_service(db: PgSession) -> TaskService:
     return TaskService(db=db)
 
 
-@task_router.post( "/", response_model=TaskCreateOut, status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_permissions(Permissions.TASK_CREATE))])
-def create_new_task(data: TaskCreateIn, service: TaskService = Depends(get_task_service)) -> TaskCreateOut:
-    
+@task_router.post( "/", 
+                  response_model=TaskCreateOut, 
+                  status_code=status.HTTP_201_CREATED)
+def create_new_task(
+    data: TaskCreateIn, 
+    current_user: UserModel = Depends(get_current_user),
+    service: TaskService = Depends(get_task_service)) -> TaskCreateOut:
+
     logger.debug("Start create_new_task router")
-    
     try:
-        return service.create_task(data)
+        return service.create_task(data, current_user)
     except TaskCreationError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
 @task_router.patch("/{task_id}")
-def change_task( task_id: int, data: TaskChangeIn, current_user: UserModel = Depends(get_current_user),
-    service: TaskService = Depends(get_task_service)) -> None:
-    
+def change_task( task_id: int, 
+                data: TaskChangeIn, 
+                current_user: UserModel = Depends(get_current_user), 
+                service: TaskService = Depends(get_task_service)) -> None:
     logger.debug("Start change_task router")
-    
     try:
         return service.change_task(data, task_id, current_user)
     except TaskNotFoundError as exc:

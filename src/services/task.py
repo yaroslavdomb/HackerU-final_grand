@@ -1,10 +1,11 @@
 import logging
 import math
 from datetime import datetime, timezone
+from fastapi import HTTPException, status
 from sqlalchemy import asc, desc, func, or_, select, Select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from src.core.enums import Permissions
+from src.core.enums import EXTRA_CONDITION, Permissions, TaskStatus, UserLevel
 from src.core.helper import to_utc
 from src.core.security import ensure_user_permissions
 from src.db.postgresql import PgSession
@@ -43,8 +44,16 @@ class TaskService:
     def __init__(self, db: PgSession) -> None:
         self.db = db
 
-    def create_task(self, data: TaskCreateIn) -> TaskCreateOut:
+    def create_task(self, data: TaskCreateIn, current_user: UserModel) -> TaskCreateOut:
         logger.debug("Start create_new_task service")
+        needed_permissions = set()
+        needed_permissions.add(Permissions.TASK_CREATE)
+        ensure_user_permissions(current_user, needed_permissions)
+
+        if data.status == TaskStatus.CANCELLED and current_user.lvl == UserLevel.SENIOR:
+            logger.error(f"create_task, User {current_user.username} try to create a task with CANCELLED status!")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                detail="Has no enough permissions")
         new_task = TaskModel(**data.model_dump())
         self.db.add(new_task)
         try:
@@ -73,6 +82,9 @@ class TaskService:
             needed_permissions.add(Permissions.TASK_EDIT_SEVERITY)
         if data.status is not None:
             needed_permissions.add(Permissions.TASK_EDIT_STATUS)
+            extra_permission = EXTRA_CONDITION.get(data.status)
+            if extra_permission is not None:
+                needed_permissions.add(extra_permission)
         if data.deadline is not None:
             needed_permissions.add(Permissions.TASK_EDIT_DEADLINE)
 
