@@ -2,6 +2,7 @@ import logging
 from typing import Annotated
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
+from src.core.config import settings
 from src.core.security import get_current_user
 from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
@@ -9,6 +10,8 @@ from src.schemas.task import (
     TaskChangeIn,
     TaskCreateIn,
     TaskCreateOut,
+    TaskExportOut,
+    TaskFilterParams,
     TaskQueryParams,
     TaskReadOut,
     TasksReadOut,
@@ -61,6 +64,20 @@ def import_tasks(
         raise HTTPException(status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail=str(exc)) from exc
     except TaskImportError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@task_router.get("/export", response_class=TaskExportOut)
+def export_tasks(
+    params: Annotated[TaskFilterParams, Depends()],
+    current_user: UserModel = Depends(get_current_user),
+    service: TaskService = Depends(get_task_service)) -> TaskExportOut:
+
+    logger.debug("Start export_tasks router")
+    content = service.export_tasks(params, current_user)
+    return TaskExportOut(
+        content,
+        headers={"Content-Disposition": f'attachment; filename="{settings.EXPORT_FILE_NAME}"'},
+    )
 
 
 @task_router.patch("/{task_id}")

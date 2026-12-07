@@ -1,4 +1,5 @@
 from datetime import datetime
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, TypeAdapter
 from typing import Literal, Any
 import json
@@ -51,17 +52,18 @@ class TaskReadOut(TaskBase):
     deadline: datetime | None
     status: TaskStatus
 
+class TaskExportOut(StreamingResponse):
+    media_type = "text/csv"
+
 class TasksReadOut(TaskBase):
     tasks: list[TaskReadOut]
     page_info: PageInfo
 
-class TaskQueryParams(TaskBase):
+class TaskFilterParams(TaskBase):
     sort_by: Literal["id", "title", "owner", "created_at", "created_by", "started_at", "finished_at", "severity", "deadline", "status"] = "id"
-    search: str | None = Field(default=None, min_length=1, max_length=255)    
+    search: str | None = Field(default=None, min_length=1, max_length=255)
     order: Literal["asc", "desc"] = "asc"
-    limit: int = Field(default=1, ge=1, le=25)
-    offset: int = Field(default=0, ge=0)
-    
+
     id: int | None = Field(default=None, ge=0)
     owner: int | None = Field(default=None, ge=1)
     created_at: datetime | None = None
@@ -71,3 +73,7 @@ class TaskQueryParams(TaskBase):
     severity: int | None = Field(default=None, ge=0, lt=10)
     deadline: datetime | None = None
     status: TaskStatus | None = None
+
+class TaskQueryParams(TaskFilterParams):
+    limit: int = Field(default=1, ge=1, le=25)
+    offset: int = Field(default=0, ge=0)

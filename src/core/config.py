@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     IMPORT_BATCH_SIZE: int
     IMPORT_MAX_REPORTED_ERRORS: int
 
+    EXPORT_BATCH_SIZE: int
+    EXPORT_FILE_NAME: str
+
 
     # extra="ignore" = what to do with additional fields that are not defined above
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

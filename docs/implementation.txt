@@ -61,14 +61,12 @@ BE (use FastAPI + TypeHints):
 	+++ pagination
 	+++ filtering
 	+++ sorting
-	--- export 
-		--- check limitations		
-		--- into csv
-		--- into txt
-	--- input
-		--- limitations
-		--- from csv
-		--- from txt
+	+++ export 
+		+++ check limitations		
+		+++ into csv
+	+++ input
+		+++ limitations
+		+++ from csv
 	--- caching inMemory
 		
 SQL DB:

@@ -27,6 +27,7 @@ class Permissions(StrEnum):
     TASK_APPROVE = "task:approve"
     TASK_CANCEL = "task:cancel"
     TASK_IMPORT = "task:import"
+    TASK_EXPORT = "task:export"
     ROLE_CHANGE = "role:change"
     PROFILE_VIEW = "profile:view"
     HEALTH_CHECK = "health:check"
@@ -36,7 +37,8 @@ USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
         Permissions.ROLE_CHANGE,
         Permissions.PROFILE_VIEW,
         Permissions.HEALTH_CHECK,
-        Permissions.TASK_IMPORT
+        Permissions.TASK_IMPORT,
+        Permissions.TASK_EXPORT
     },
     UserLevel.JUNIOR: {
         Permissions.TASK_READ,
@@ -49,6 +51,7 @@ USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
         Permissions.TASK_EDIT_STATUS,
         Permissions.TASK_EDIT_SEVERITY,
         Permissions.TASK_IMPORT,
+        Permissions.TASK_EXPORT,
         Permissions.PROFILE_VIEW
     },
     UserLevel.SENIOR: {
@@ -61,6 +64,7 @@ USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
         Permissions.TASK_CREATE,
         Permissions.TASK_APPROVE,
         Permissions.TASK_IMPORT,
+        Permissions.TASK_EXPORT,
         Permissions.PROFILE_VIEW
     },
     UserLevel.TLEAD: {
@@ -74,6 +78,7 @@ USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
         Permissions.TASK_APPROVE,
         Permissions.TASK_CANCEL,
         Permissions.TASK_IMPORT,
+        Permissions.TASK_EXPORT,
         Permissions.PROFILE_VIEW,
         Permissions.HEALTH_CHECK
     }

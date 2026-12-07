@@ -2,6 +2,7 @@ import csv
 import io
 import logging
 import math
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 from fastapi import HTTPException, status
@@ -21,6 +22,7 @@ from src.schemas.task import (
     TaskChangeIn,
     TaskCreateIn,
     TaskCreateOut,
+    TaskFilterParams,
     TaskQueryParams,
     TaskReadOut,
     TasksReadOut,
@@ -166,6 +168,48 @@ class TaskService:
 
         logger.info(f"import_tasks, user {current_user.username} imported {len(rows)} tasks")
 
+    def export_tasks(self, params: TaskFilterParams, current_user: UserModel) -> Iterator[str]:
+        logger.debug("Start export_tasks service")
+        ensure_user_permissions(current_user, {Permissions.TASK_EXPORT})
+        logger.info(f"export_tasks, user {current_user.username} started export")
+        return self._generate_export_csv(params)
+
+    def _generate_export_csv(self, params: TaskFilterParams) -> Iterator[str]:
+        columns = list(TaskReadOut.model_fields)
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+
+        writer.writerow(columns)
+        yield buffer.getvalue()
+
+        stmt = select(TaskModel)
+        if params.search:
+            stmt = self._add_search_clause(stmt, params)
+        stmt = self._add_filter_clauses(stmt, params)
+        stmt = self._apply_task_sorting(stmt, params)
+        stmt = stmt.execution_options(yield_per=settings.EXPORT_BATCH_SIZE)
+
+        exported = 0
+        for batch in self.db.scalars(stmt).partitions():
+            buffer.seek(0)
+            buffer.truncate(0)
+            for task in batch:
+                writer.writerow([self._to_csv_value(getattr(task, column)) for column in columns])
+            yield buffer.getvalue()
+
+            exported += len(batch)
+            self.db.expunge_all()
+
+        logger.info(f"export_tasks, {exported} tasks exported")
+
+    @staticmethod
+    def _to_csv_value(value: object) -> object:
+        if value is None:
+            return ""
+        if isinstance(value, datetime):
+            return value.isoformat()
+        return value
+
     def _check_permissions(self, data: TaskChangeIn, current_user: UserModel) -> None:
         needed_permissions = set()
         if data.started_at is not None:
@@ -280,7 +324,7 @@ class TaskService:
             raise TaskDeletionError("Failed to delete task") from exc
 
 
-    def _add_search_clause(self, stmt: Select, params: TaskQueryParams) -> Select:
+    def _add_search_clause(self, stmt: Select, params: TaskFilterParams) -> Select:
         
         valid_search = params.search.strip()
         if not valid_search:
@@ -296,7 +340,7 @@ class TaskService:
         return stmt
 
 
-    def _add_filter_clauses(self, stmt: Select, params: TaskQueryParams) -> Select:
+    def _add_filter_clauses(self, stmt: Select, params: TaskFilterParams) -> Select:
         if params.id is not None:
             stmt = stmt.where(TaskModel.id == params.id)
 
@@ -327,7 +371,7 @@ class TaskService:
         return stmt
 
     # the creation of task will be the second ordering key
-    def _apply_task_sorting(self, stmt: Select, params: TaskQueryParams) -> Select:
+    def _apply_task_sorting(self, stmt: Select, params: TaskFilterParams) -> Select:
         sort_map = {
             "id": TaskModel.id,
             "title": TaskModel.title,
