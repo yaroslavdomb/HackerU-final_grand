@@ -1,6 +1,6 @@
 import logging
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from src.core.security import get_current_user
 from src.db.postgresql import PgSession
@@ -14,9 +14,12 @@ from src.schemas.task import (
     TasksReadOut,
 )
 from src.services.task import (
+    IMPORT_MAX_FILE_SIZE,
     TaskCreationError,
     TaskDeletionError,
     TaskEditionError,
+    TaskImportError,
+    TaskImportTooLargeError,
     TaskNotFoundError,
     TaskService,
 )
@@ -41,6 +44,22 @@ def create_new_task(
     try:
         return service.create_task(data, current_user)
     except TaskCreationError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@task_router.post("/import", status_code=status.HTTP_204_NO_CONTENT)
+def import_tasks(
+    file: UploadFile = File(...),
+    current_user: UserModel = Depends(get_current_user),
+    service: TaskService = Depends(get_task_service)) -> None:
+
+    logger.debug("Start import_tasks router")
+    content = file.file.read(IMPORT_MAX_FILE_SIZE + 1)
+    try:
+        service.import_tasks(file.filename, content, current_user)
+    except TaskImportTooLargeError as exc:
+        raise HTTPException(status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail=str(exc)) from exc
+    except TaskImportError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 

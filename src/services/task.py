@@ -1,10 +1,15 @@
+import csv
+import io
 import logging
 import math
 from datetime import datetime, timezone
+from pathlib import Path
 from fastapi import HTTPException, status
-from sqlalchemy import asc, desc, func, or_, select, Select
+from pydantic import ValidationError
+from sqlalchemy import asc, desc, func, insert, or_, select, Select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from src.core.config import settings
 from src.core.enums import EXTRA_CONDITION, Permissions, TaskStatus, UserLevel
 from src.core.helper import to_utc
 from src.core.security import ensure_user_permissions
@@ -23,8 +28,18 @@ from src.schemas.task import (
 
 logger = logging.getLogger(__name__)
 
+IMPORT_MAX_FILE_SIZE = settings.IMPORT_MAX_FILE_SIZE_MB * 1024 * 1024
+
 
 class TaskCreationError(Exception):
+    pass
+
+
+class TaskImportError(Exception):
+    pass
+
+
+class TaskImportTooLargeError(TaskImportError):
     pass
 
 
@@ -65,6 +80,91 @@ class TaskService:
 
         self.db.refresh(new_task, attribute_names=["id", "created_at"])
         return TaskCreateOut(id=new_task.id, created_at=new_task.created_at)
+
+    def _parse_import_file(self, filename: str | None, content: bytes) -> list[TaskCreateIn]:
+        extension = Path(filename or "").suffix.lower()
+        if extension not in settings.IMPORT_ALLOWED_EXTENSIONS:
+            logger.error(f"import_tasks, wrong file extension: '{filename}'")
+            raise TaskImportError(f"Allowed file types: {', '.join(settings.IMPORT_ALLOWED_EXTENSIONS)}")
+
+        if len(content) > IMPORT_MAX_FILE_SIZE:
+            logger.error(f"import_tasks, file '{filename}' exceeds size limit")
+            raise TaskImportTooLargeError(f"File size exceeds {settings.IMPORT_MAX_FILE_SIZE_MB} MB")
+
+        try:
+            text = content.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            logger.error(f"import_tasks, file '{filename}' is not UTF-8")
+            raise TaskImportError("File must be UTF-8 encoded") from exc
+
+        if not text.strip():
+            raise TaskImportError("File is empty")
+
+        reader = csv.DictReader(io.StringIO(text))
+
+        if not reader.fieldnames:
+            raise TaskImportError("File has no header row")
+        reader.fieldnames = [name.strip() for name in reader.fieldnames]
+
+        allowed_fields = set(TaskCreateIn.model_fields)
+        required_fields = {name for name, field in TaskCreateIn.model_fields.items() if field.is_required()}
+        unknown_fields = set(reader.fieldnames) - allowed_fields
+        if unknown_fields:
+            raise TaskImportError(f"Unknown columns: {', '.join(sorted(unknown_fields))}")
+        missing_fields = required_fields - set(reader.fieldnames)
+        if missing_fields:
+            raise TaskImportError(f"Missing required columns: {', '.join(sorted(missing_fields))}")
+
+        tasks: list[TaskCreateIn] = []
+        errors: list[str] = []
+        try:
+            for row in reader:
+                if None in row:
+                    errors.append(f"line {reader.line_num}: too many values")
+                    continue
+                values = {key: value.strip() for key, value in row.items() if value is not None and value.strip()}
+                if not values:
+                    continue
+                try:
+                    tasks.append(TaskCreateIn.model_validate(values))
+                except ValidationError as exc:
+                    details = "; ".join(f"{'.'.join(map(str, err['loc']))}: {err['msg']}" for err in exc.errors())
+                    errors.append(f"line {reader.line_num}: {details}")
+        except csv.Error as exc:
+            logger.error(f"import_tasks, broken file format: {exc}")
+            raise TaskImportError(f"Broken file format: {exc}") from exc
+
+        if errors:
+            logger.error(f"import_tasks, {len(errors)} invalid rows in '{filename}'")
+            raise TaskImportError(" | ".join(errors[:settings.IMPORT_MAX_REPORTED_ERRORS]))
+
+        if not tasks:
+            raise TaskImportError("File contains no tasks")
+
+        return tasks
+
+    def import_tasks(self, filename: str | None, content: bytes, current_user: UserModel) -> None:
+        logger.debug("Start import_tasks service")
+        ensure_user_permissions(current_user, {Permissions.TASK_IMPORT})
+
+        tasks = self._parse_import_file(filename, content)
+
+        extra_permissions = {EXTRA_CONDITION[task.status] for task in tasks if task.status in EXTRA_CONDITION}
+        if extra_permissions:
+            ensure_user_permissions(current_user, extra_permissions)
+
+        rows = [task.model_dump(exclude_none=True) for task in tasks]
+        try:
+            batch_size = settings.IMPORT_BATCH_SIZE
+            for start in range(0, len(rows), batch_size):
+                self.db.execute(insert(TaskModel), rows[start:start + batch_size])
+            self.db.commit()
+        except IntegrityError as exc:
+            logger.error(f"import_tasks, IntegrityError: {exc.orig}")
+            self.db.rollback()
+            raise TaskImportError("Was not able to import tasks") from exc
+
+        logger.info(f"import_tasks, user {current_user.username} imported {len(rows)} tasks")
 
     def _check_permissions(self, data: TaskChangeIn, current_user: UserModel) -> None:
         needed_permissions = set()

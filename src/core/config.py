@@ -18,7 +18,12 @@ class Settings(BaseSettings):
     
     ACCESS_FAILED_ATTEMPTS_LIMIT: int
     ACCESS_BLOCK_DURATION_SECONDS: int
-    
+
+    IMPORT_MAX_FILE_SIZE_MB: int
+    IMPORT_ALLOWED_EXTENSIONS: list[str]
+    IMPORT_BATCH_SIZE: int
+    IMPORT_MAX_REPORTED_ERRORS: int
+
 
     # extra="ignore" = what to do with additional fields that are not defined above
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
