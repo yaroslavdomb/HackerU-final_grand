@@ -61,13 +61,13 @@ class AdminService:
             self.pg_db.execute(text("SELECT 1"))
             inspector = inspect(self.pg_db.bind)
             tables = inspector.get_table_names() if inspector else []
-            dbs = self.pg_db.bind.engine.url.database if self.pg_db.bind else None,
+            database = self.pg_db.bind.engine.url.database if self.pg_db.bind else None
             
         except SQLAlchemyError as exc:
             logger.error(f"SQLAlchemyError: {exc}")
             raise HealthCheckError(f"PostgreSQL connection failed: {exc}") from exc
         
-        return {"status": "ok", "database": dbs, "tables": tables}
+        return {"status": "ok", "database": database, "tables": tables}
 
 
     def update_user_level(self, user_name: str, data: UserLevelUpdateIn, current_user: UserModel) -> UserLevelUpdateOut:
