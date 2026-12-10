@@ -84,7 +84,7 @@ def decode_auth_token(token: str) -> dict :
     return payload
 
 
-def get_current_user (db: PgSession, creds: HTTPAuthorizationCredentials = Depends(sec_scheme)) -> UserModel:
+def get_current_user (request: Request, db: PgSession, creds: HTTPAuthorizationCredentials = Depends(sec_scheme)) -> UserModel:
     logger.debug("Start get_current_user")
     token_payload = decode_auth_token(creds.credentials)
     uname = token_payload.get("username")
@@ -100,9 +100,10 @@ def get_current_user (db: PgSession, creds: HTTPAuthorizationCredentials = Depen
     if user is None:
         logger.error("Fake token - no such user in DB")
         raise HTTPException (status_code=status.HTTP_401_UNAUTHORIZED, 
-                            detail="User not found", 
+                            detail="User not found",
                             headers={"WWW-Authenticate": "Bearer"})
 
+    request.state.token_payload = token_payload
     return user
 
 

@@ -7,7 +7,6 @@ from starlette.responses import Response
 from typing import Any
 
 from src.db.mongo import mongo_manager
-from src.core.security import decode_auth_token
 
 
 logger = logging.getLogger(__name__)
@@ -34,18 +33,6 @@ def mask_sensitive_info(body: object) -> object:
     if "password" in cleaned_data:
         cleaned_data["password"] = "*****"
     return cleaned_data
-
-def get_curr_user_data (request) -> object:
-    auth_header = request.headers.get("Authorization")
-    if auth_header is None:
-        return None
-    
-    token = None
-    if auth_header.startswith("Bearer "):
-        token = auth_header[7:]
-        return decode_auth_token(token)
-    return None
-
 
 async def get_response_error_detail( response: Response) -> tuple[Response, Any]:
     
@@ -91,13 +78,12 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
 
         # wrapper over real call         
         safe_body = mask_sensitive_info(body) if has_sensitive_info(path) else body
-        copy_request = request
         response = await call_next(request)
 
         response, error_detail = await get_response_error_detail(response)
 
-        # extract additional data 
-        token_payload = get_curr_user_data(copy_request)
+        # set by get_current_user only when the token is valid
+        token_payload = getattr(request.state, "token_payload", None)
         user_name = token_payload["username"] if token_payload is not None else "Unregistered"
         user_level = token_payload["lvl"] if token_payload is not None else "Unregistered"
         
