@@ -61,6 +61,19 @@ async def get_response_error_detail( response: Response) -> tuple[Response, Any]
 
 
 class ActionsLogMiddleware(BaseHTTPMiddleware):
+    """Writes every API request into the MongoDB audit log.
+
+    Requests to /docs, /openapi.json and /static are skipped. 
+    Requests with prefix /api/v1/admin go to the `admin_actions_logs` collection, all others - to `user_actions_logs`.
+
+    Each record keeps the method, path, query parameters, JSON body of
+    POST/PUT/PATCH requests (password masked for login and registration),
+    status code, error detail of responses with status >= 400, UTC time,
+    and the user name and level from the token payload that get_current_user stores in request.state ("Unregistered" when there is no valid token).
+
+    The record is written in a thread pool so the event loop is not blocked;
+    a failed write is logged and never changes the response.
+    """
     async def dispatch(self, request: Request, call_next):
         path = request.url.path
         collection_name = detect_collection_name(path)

@@ -17,11 +17,25 @@ logger = logging.getLogger(__name__)
 
 
 class UserNotFoundError(Exception):
+    """The requested profile does not exist; the router answers 404."""
     pass
 
 #"executed_at": {"$gte": since}
 
 class UserService:
+    """Builds the combined user profile.
+
+    Profile include:
+      user info
+      tasks the user owns
+      tasks the user created
+      records of user activity as regulaar user
+      records of user activity as admin 
+
+    Args:
+        pg_db: PostgreSQL session.
+        mongo_db: MongoDB database.
+    """
     def __init__(self, pg_db: PgSession, mongo_db: MongoDb) -> None:
             self.pg_db = pg_db
             self.mongo_db = mongo_db

@@ -7,6 +7,17 @@ from src.core.config import settings
 
 
 class MongoManager:
+    """Holds the single MongoDB client of the application.
+
+    The client is created lazily on the first call to connect() or
+    get_database() and reused after; 
+    close() is called on application shutdown (see lifespan in main.py).
+
+    Args:
+        url:        MongoDB connection URL.
+        db_name:    Name of the database returned by get_database().
+        timeout_ms: Server selection timeout, ms.
+    """
 
     def __init__(self, url: str, db_name: str, timeout_ms: int) -> None:
         self._url = url

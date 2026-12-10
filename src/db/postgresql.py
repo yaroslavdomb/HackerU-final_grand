@@ -9,10 +9,24 @@ from src.core.config import settings
 
 
 class Base(DeclarativeBase):
+    """Declarative base of all SQLAlchemy models.
+
+    Its metadata describes every table and is used by Alembic to generate
+    migrations.
+    """
     pass
 
 
 class PostgresManager:
+    """Creates PostgreSQL sessions for request handlers.
+
+    The engine and session factory are created lazily on the first request.
+    get_session() yields one session per request and closes it afterwards.
+    Sessions do not autoflush; services commit and roll back explicitly.
+
+    Args:
+        url: PostgreSQL connection URL.
+    """
 
     def __init__(self, url: str) -> None:
         self._url = url

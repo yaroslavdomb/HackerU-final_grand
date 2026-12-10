@@ -4,6 +4,17 @@ from sqlalchemy.orm import Mapped, mapped_column
 from src.db.postgresql import Base
 
 class Change (Base):
+    """Record of a change made to a task, table `changes`.
+
+    Records are deleted together with their task.
+
+    Attributes:
+        id: Primary key.
+        related_to: Id of the changed task.
+        description: Description of the change.
+        created_at: Time of the change, set by the database.
+        created_by: Id of the user who made the change.
+    """
     __tablename__ = "changes"
     
 

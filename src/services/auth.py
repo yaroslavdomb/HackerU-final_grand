@@ -11,10 +11,20 @@ logger = logging.getLogger(__name__)
 
 
 class UserAlreadyExistsError(Exception):
+    """Registration violated a database constraint, for example the username
+    is already taken; the router answers 409."""
     pass
 
 
 class AuthService:
+    """User registration and login.
+
+    Registration stores a new user with hashed pass(by default - Argon2 used).
+    Login checks the credentials and returns a signed JWT token.
+
+    Args:
+        db: PostgreSQL session.
+    """
     def __init__(self, db: PgSession) -> None:
         self.db = db
 

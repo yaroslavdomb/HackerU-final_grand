@@ -1,6 +1,12 @@
 from enum import StrEnum
 
 class TaskStatus(StrEnum):
+    """Status of a task.
+
+    Stored in PostgreSQL as the `taskstatus` enum. 
+    Setting CLOSED requires the TASK_APPROVE permission 
+    Setting CANCELLED requires TASK_CANCEL (see EXTRA_CONDITION).
+    """
     OPENED = "opened"
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
@@ -9,6 +15,12 @@ class TaskStatus(StrEnum):
     CANCELLED = "cancelled"
 
 class UserLevel(StrEnum):
+    """Role of a user.
+
+    Stored in PostgreSQL as the `userlevel` enum; 
+    New users get JUNIOR.
+    The role defines the set of permissions in USER_PERMISSION.
+    """
     JUNIOR = "Junior"
     MIDDLE = "Middle"
     SENIOR = "Senior"
@@ -16,6 +28,10 @@ class UserLevel(StrEnum):
     ADMIN = "Admin"
 
 class Permissions(StrEnum):
+    """Object and action user can execute with.
+
+    Values have the form "<item>:<action>".
+    """
     TASK_READ = "task:read"
     TASK_CREATE = "task:create"
     TASK_EDIT_CONTENT = "task:edit_content"

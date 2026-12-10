@@ -16,18 +16,30 @@ logger = logging.getLogger(__name__)
 
 
 class HealthCheckError(Exception):
+    """A database health check failed; the router answers 503."""
     pass
 
 
 class UserNotFoundError(Exception):
+    """The user whose role is being changed does not exist; the router answers 404."""
     pass
 
 
 class UserLevelUpdateError(Exception):
+    """Saving the new role failed in the database; the router answers 500."""
     pass
 
 
 class AdminService:
+    """Administrative operations.
+
+    Checks the connection to MongoDB and PostgreSQL (requires HEALTH_CHECK)
+    and changes the role of a user (requires ROLE_CHANGE).
+
+    Args:
+        pg_db: PostgreSQL session.
+        mongo_db: MongoDB database.
+    """
     def __init__(self, pg_db: PgSession, mongo_db: MongoDb) -> None:
         self.pg_db = pg_db
         self.mongo_db = mongo_db

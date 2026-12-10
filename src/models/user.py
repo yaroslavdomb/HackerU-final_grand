@@ -6,6 +6,19 @@ from src.db.postgresql import Base
 from src.core.enums import UserLevel
 
 class User (Base):
+  """Application user, table `users`.
+
+  Attributes:
+      id:           Primary key.
+      username:     Unique login name.
+      name:         First name.
+      surname:      Last name.
+      phone:        Phone number.
+      email:        Email address.
+      hashed_pass:  Hash of the password, default hased by Argon2
+      created_at:   Registration time, set by the database.
+      lvl:          Role of the user, JUNIOR by default.
+  """
   __tablename__ = "users"
 
   id: Mapped[int] = mapped_column(Integer, primary_key=True)

@@ -7,6 +7,23 @@ from src.core.config import settings
 
 
 class ErrorRateLimitMiddleware(BaseHTTPMiddleware):
+    """Temporarily blocks client IPs that cause too many error responses.
+
+    Every response with status >= 400 is counted for the client IP. When an
+    IP reaches ACCESS_FAILED_ATTEMPTS_LIMIT errors within
+    ACCESS_BLOCK_DURATION_SECONDS, it is blocked for
+    ACCESS_BLOCK_DURATION_SECONDS: its requests get 429 with a Retry-After
+    header and are not passed to the application.
+
+    The client IP is the first address of the X-Forwarded-For header if it
+    is present, otherwise the address of the connection. Counters live in
+    process memory, so they reset on restart and are not shared between
+    workers.
+
+    Attributes:
+        errors_per_ip: Times of recent error responses per IP.
+        blocked_until: Time when the block ends per blocked IP.
+    """
     def __init__(self, app) -> None:
         super().__init__(app)
         self.errors_per_ip: dict[str, list[float]] = {}

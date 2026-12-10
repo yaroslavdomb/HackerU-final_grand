@@ -6,6 +6,26 @@ from src.db.postgresql import Base
 from src.core.enums import TaskStatus
 
 class Task (Base):
+    """Task, table `tasks`.
+
+    Database constraints: owner and created_by >= 1, severity from 0 to 9,
+    started_at not before created_at, finished_at only after the task was
+    started and not before started_at. Deleting the owner user deletes
+    their tasks.
+
+    Attributes:
+        id:           Primary key.
+        title:        Title of task, "Default title" by default.
+        owner:        Id of the user who is owner for the task.
+        content:      Task description.
+        created_at:   Creation time, set by the database.
+        created_by:   Id of the user who created the task.
+        started_at:   Time the work started.
+        finished_at:  Time the work finished.
+        severity:     Importance from 0 to 9, 0 by default.
+        deadline:     Due time, one day after creation by default.
+        status:       Task status, "opened" by default.
+    """
     __tablename__ = "tasks"
     __table_args__ = (
           CheckConstraint("owner >= 1", name="chk_tasks_owner_min"),

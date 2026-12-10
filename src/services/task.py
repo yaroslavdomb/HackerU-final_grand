@@ -34,30 +34,56 @@ IMPORT_MAX_FILE_SIZE = settings.IMPORT_MAX_FILE_SIZE_MB * 1024 * 1024
 
 
 class TaskCreationError(Exception):
+    """The database rejected a new task, for example an unknown owner;
+    the router answers 400."""
     pass
 
 
 class TaskImportError(Exception):
+    """The import file is invalid (extension, encoding, columns or rows)
+    or the database rejected the rows; the router answers 400."""
     pass
 
 
 class TaskImportTooLargeError(TaskImportError):
+    """The import file is larger than IMPORT_MAX_FILE_SIZE_MB; the router answers 413."""
     pass
 
 
 class TaskEditionError(Exception):
+    """The change is not valid, for example the finish time is before the
+    creation time or the deadline is before the start, or the database
+    rejected the update; the router answers 400."""
     pass
 
 
 class TaskDeletionError(Exception):
+    """The database failed to delete the task; the router answers 400."""
     pass
 
 
 class TaskNotFoundError(Exception):
+    """There is no task with the requested id; the router answers 404."""
     pass
 
 
 class TaskService:
+    """Business logic of tasks stored in PostgreSQL.
+
+    Every operation first checks the permissions of the current user.
+    Supported operations:
+        - create a task; the creator is the current user;
+        - read one task or a page of tasks with search, filters and sorting;
+        - partial update, where each changed field needs its own permission;
+        - delete a task;
+        - import tasks from a CSV file: all rows are validated first and
+          inserted in batches in one transaction, so either all rows are
+          saved or none;
+        - export tasks to CSV as a stream read from the database in batches.
+
+    Args:
+        db: PostgreSQL session.
+    """
     def __init__(self, db: PgSession) -> None:
         self.db = db
 

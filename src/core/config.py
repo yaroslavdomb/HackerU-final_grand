@@ -2,6 +2,35 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Application settings loaded from the .env file.
+
+      - reads every field from environment variables or from the .env file
+      - unknown keys are ignored 
+      - missing values stops the application at startup
+
+    Attributes:
+        AUTH_SECRET_KEY:      Secret key used to sign JWT tokens.
+        AUTH_ALGORITHM:       JWT signing algorithm.
+        AUTH_SEC_KEY_EXP_MIN: Token lifetime in minutes.
+        AUTH_DUMMY_HASH:      Dummy hash to immitate the hash calculation if there is no such user
+        POSTGRE_URL:          PostgreSQL connection URL.
+        MONGO_URL:            MongoDB connection URL.
+        MONGO_DB_NAME:        MongoDB database name.
+        MONGO_SELECT_TIME_MS: MongoDB server selection timeout, ms.
+        CORS_ORIGINS:         Origins allowed to call the API.
+        CORS_METHODS:         HTTP methods allowed by CORS.
+        CORS_HEADERS:         Request headers allowed by CORS.
+        ACCESS_FAILED_ATTEMPTS_LIMIT: Number of error responses from one IP
+            that triggers a temporary block.
+        ACCESS_BLOCK_DURATION_SECONDS: Block duration and error counting window, seconds.
+        IMPORT_MAX_FILE_SIZE_MB:    Maximum size of an imported file, MB.
+        IMPORT_ALLOWED_EXTENSIONS:  File extensions accepted by import.
+        IMPORT_BATCH_SIZE:          Number of rows inserted per batch on import.
+        IMPORT_MAX_REPORTED_ERRORS: Maximum number of row errors returned to the client.
+        EXPORT_BATCH_SIZE:          Number of rows read from the database per batch on export.
+        EXPORT_FILE_NAME:           File name offered to the client on export.
+    """
+
     AUTH_SECRET_KEY: str
     AUTH_ALGORITHM: str
     AUTH_SEC_KEY_EXP_MIN: int
