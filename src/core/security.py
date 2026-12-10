@@ -59,14 +59,27 @@ def decode_auth_token(token: str) -> dict :
     logger.debug("Start decode_auth_token")
     try:
         payload = jwt.decode(token, settings.AUTH_SECRET_KEY, algorithms=[settings.AUTH_ALGORITHM])
+    except jwt.InvalidSignatureError as exc:
+        logger.error("Invalid token!!!")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token!!!",
+            headers={"WWW-Authenticate": 'Bearer error="invalid_token", error_description="Invalid token!!!"'},
+        ) from exc
+    except jwt.ExpiredSignatureError as exc:
+        logger.warning("Token expired")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token expired",
+            headers={"WWW-Authenticate": 'Bearer error="invalid_token", error_description="Token expired"'},
+        ) from exc
     except jwt.PyJWTError as exc:
-        logger.error ("Error while decode token: %s ", exc.orig)
-        raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail="Error while decode token") from exc
-
-    exp = payload.get("exp")
-    if exp is not None and datetime.now(timezone.utc).timestamp() > exp:
-        logger.warning ("Token expired")
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+        logger.error ("Error while decode token: %s ", exc)
+        raise HTTPException( 
+            status_code=status.HTTP_401_UNAUTHORIZED, 
+            detail="Error while decode token", 
+            headers={"WWW-Authenticate": 'Bearer error="invalid_token", error_description="Invalid token!!!"'}
+            ) from exc
 
     return payload
 
