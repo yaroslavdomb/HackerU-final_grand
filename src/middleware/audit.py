@@ -2,6 +2,7 @@ import logging
 from datetime import datetime, timezone
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.concurrency import run_in_threadpool
 import json
 from starlette.responses import Response
 from typing import Any
@@ -89,7 +90,7 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
         
         try:
             db = mongo_manager.get_database()
-            db[collection_name].insert_one({
+            await run_in_threadpool(db[collection_name].insert_one, {
                     "method": request.method,
                     "path": path,
                     "query_params": dict(request.query_params),
@@ -100,7 +101,7 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
                     "user_name" : user_name,
                     "user_level": user_level
                 })
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.error(f"Failed to write audit log: {request.method} | {path} | {exc}")
 
         return response
