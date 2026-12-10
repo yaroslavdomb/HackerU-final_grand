@@ -71,7 +71,7 @@ class TaskService:
             logger.error(f"create_task, User {current_user.username} try to create a task with CANCELLED status!")
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                                 detail="Has no enough permissions")
-        new_task = TaskModel(**data.model_dump())
+        new_task = TaskModel(**data.model_dump(), created_by=current_user.id)
         self.db.add(new_task)
         try:
             self.db.commit()
@@ -155,7 +155,7 @@ class TaskService:
         if extra_permissions:
             ensure_user_permissions(current_user, extra_permissions)
 
-        rows = [task.model_dump(exclude_none=True) for task in tasks]
+        rows = [{**task.model_dump(exclude_none=True), "created_by": current_user.id} for task in tasks]
         try:
             batch_size = settings.IMPORT_BATCH_SIZE
             for start in range(0, len(rows), batch_size):
