@@ -13,5 +13,8 @@ wheels/
 .env
 !.env.example
 
+# Claude Code
+.claude
+
 # tests
 src/tests
