@@ -70,6 +70,7 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
     POST/PUT/PATCH requests (password masked for login and registration),
     status code, error detail of responses with status >= 400, UTC time,
     and the user name and level from the token payload that get_current_user stores in request.state ("Unregistered" when there is no valid token).
+    Login and registration records also keep clients_metadata: client IP, User-Agent, OS and browser.
 
     The record is written in a thread pool so the event loop is not blocked;
     a failed write is logged and never changes the response.
@@ -100,7 +101,10 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
         token_payload = getattr(request.state, "token_payload", None)
         user_name = token_payload["username"] if token_payload is not None else "Unregistered"
         user_level = token_payload["lvl"] if token_payload is not None else "Unregistered"
-        
+
+        # set by extract_and_store_client_metadata on login and registration only
+        client_meta = getattr(request.state, "client_meta", None)
+
         try:
             db = mongo_manager.get_database()
             await run_in_threadpool(db[collection_name].insert_one, {
@@ -112,7 +116,8 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
                     "status_code": response.status_code,
                     "executed_at": datetime.now(timezone.utc),
                     "user_name" : user_name,
-                    "user_level": user_level
+                    "user_level": user_level,
+                    "clients_metadata": client_meta
                 })
         except Exception as exc:
             logger.error(f"Failed to write audit log: {request.method} | {path} | {exc}")

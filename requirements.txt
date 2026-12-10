@@ -86,5 +86,11 @@ typing-inspection==0.4.5
     #   pydantic-settings
 tzdata==2026.6 ; sys_platform == 'win32'
     # via psycopg
+ua-parser==1.0.2
+    # via user-agents
+ua-parser-builtins==202610
+    # via ua-parser
+user-agents==2.2.0
+    # via final-proj
 uvicorn==0.55.0
     # via final-proj

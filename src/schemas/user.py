@@ -87,6 +87,8 @@ class ActionLogOut(UserBaseConf):
         executed_at:    Time of the request, UTC.
         user_name:      Name of the user who sent the request.
         user_level:     Role of the user at the time of the request.
+        clients_metadata: Client IP, raw User-Agent, OS and browser parsed from it;
+                          login and registration only.
     """
     method: str
     path: str
@@ -97,6 +99,7 @@ class ActionLogOut(UserBaseConf):
     executed_at: datetime
     user_name: str
     user_level: UserLevel
+    clients_metadata: dict[str, str | None] | None = None
 
 class UserProfileOut (UserBase):
     """Combined user profile from PostgreSQL and MongoDB.
