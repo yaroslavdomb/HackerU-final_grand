@@ -28,14 +28,14 @@ class TaskCreateIn(TaskBase):
         content:      Task description.
         severity:     Importance from 0 to 9.
         deadline:     Optional due time.
-        status:       Initial status, "opened" by default.        
+        status:       Initial status, "pending" by default.
     """
     title: str = Field(default="Default title", max_length=40)
     owner: int = Field(ge=1)
     content: str
     severity: int = Field(default=0, ge=0, lt=10)
     deadline: datetime | None = None
-    status: TaskStatus = TaskStatus.OPENED
+    status: TaskStatus = TaskStatus.PENDING
 
 class TaskCreateOut(TaskBase):
     """Response to task creation: id and creation time of the new task."""

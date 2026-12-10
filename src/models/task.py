@@ -24,7 +24,7 @@ class Task (Base):
         finished_at:  Time the work finished.
         severity:     Importance from 0 to 9, 0 by default.
         deadline:     Due time, one day after creation by default.
-        status:       Task status, "opened" by default.
+        status:       Task status, "pending" by default.
     """
     __tablename__ = "tasks"
     __table_args__ = (
@@ -53,4 +53,4 @@ class Task (Base):
     finished_at:Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     severity: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("now() + interval '1 day'"))
-    status: Mapped[TaskStatus] = mapped_column(Enum(TaskStatus, name="taskstatus", values_callable=lambda obj: [e.value for e in obj]), nullable=False, server_default=text("'opened'::taskstatus"))
+    status: Mapped[TaskStatus] = mapped_column(Enum(TaskStatus, name="taskstatus", values_callable=lambda obj: [e.value for e in obj]), nullable=False, server_default=text("'pending'::taskstatus"))
