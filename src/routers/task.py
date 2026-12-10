@@ -3,7 +3,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from src.core.config import settings
-from src.core.security import get_current_user
+from src.core.enums import Permissions
+from src.core.security import ensure_user_permissions, get_current_user
+from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
 from src.schemas.task import (
@@ -16,6 +18,7 @@ from src.schemas.task import (
     TaskReadOut,
     TasksReadOut,
 )
+from src.schemas.user import ActionLogOut
 from src.services.task import (
     IMPORT_MAX_FILE_SIZE,
     TaskCreationError,
@@ -31,8 +34,8 @@ logger = logging.getLogger(__name__)
 task_router = APIRouter(prefix="/api/v1/tasks", tags=["tasks"])
 
 
-def get_task_service(db: PgSession) -> TaskService:
-    return TaskService(db=db)
+def get_task_service(db: PgSession, mongo_db: MongoDb) -> TaskService:
+    return TaskService(db=db, mongo_db=mongo_db)
 
 
 @task_router.post( "/", 
@@ -114,6 +117,20 @@ def get_multiple_tasks(params: Annotated[TaskQueryParams, Depends()], current_us
     logger.debug("Start get_tasks router")
     
     return service.get_multiple_tasks(params, current_user)
+
+
+@task_router.get("/{task_id}/changes", response_model=list[ActionLogOut])
+def get_task_changes(task_id: int, current_user: UserModel = Depends(get_current_user), service: TaskService = Depends(get_task_service)) -> list[ActionLogOut]:
+
+    logger.debug("Start get_task_changes router")
+
+    needed_permissions = {Permissions.TASK_CHANGES}
+    ensure_user_permissions(current_user, needed_permissions)
+
+    try:
+        return service.get_task_changes(task_id)
+    except TaskNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 @task_router.get("/{task_id}", response_model=TaskReadOut)

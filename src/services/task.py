@@ -14,6 +14,7 @@ from src.core.config import settings
 from src.core.enums import EXTRA_CONDITION, Permissions, TaskStatus, UserLevel
 from src.core.helper import to_utc
 from src.core.security import ensure_user_permissions
+from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
 from src.models.task import Task as TaskModel
 from src.models.user import User as UserModel
@@ -27,6 +28,7 @@ from src.schemas.task import (
     TaskReadOut,
     TasksReadOut,
 )
+from src.schemas.user import ActionLogOut
 
 logger = logging.getLogger(__name__)
 
@@ -79,13 +81,16 @@ class TaskService:
         - import tasks from a CSV file: all rows are validated first and
           inserted in batches in one transaction, so either all rows are
           saved or none;
-        - export tasks to CSV as a stream read from the database in batches.
+        - export tasks to CSV as a stream read from the database in batches;
+        - read the history of task changes (PATCH records) from the MongoDB audit log.
 
     Args:
         db: PostgreSQL session.
+        mongo_db: MongoDB database.
     """
-    def __init__(self, db: PgSession) -> None:
+    def __init__(self, db: PgSession, mongo_db: MongoDb) -> None:
         self.db = db
+        self.mongo_db = mongo_db
 
     def create_task(self, data: TaskCreateIn, current_user: UserModel) -> TaskCreateOut:
         logger.debug("Start create_new_task service")
@@ -464,3 +469,18 @@ class TaskService:
             raise TaskNotFoundError("Task not found")
 
         return TaskReadOut.model_validate(result)
+
+
+    def get_task_changes(self, task_id: int) -> list[ActionLogOut]:
+        logger.debug("Start get_task_changes service")
+
+        if self.db.get(TaskModel, task_id) is None:
+            logger.warning(f"get_task_changes, Task with id = {task_id} not found")
+            raise TaskNotFoundError("Task not found")
+
+        records = self.mongo_db["user_actions_logs"].find(
+            {"method": "PATCH", "path": f"/api/v1/tasks/{task_id}"},
+            {"_id": 0},
+        ).sort("executed_at", 1)
+
+        return [ActionLogOut.model_validate(doc) for doc in records]
