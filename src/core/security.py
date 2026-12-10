@@ -23,15 +23,18 @@ def hash_password(password: str) -> str:
 def get_user_by_pass(username: str, password: str, db: PgSession) -> UserModel:
     logger.debug("Start get_user_by_pass")
     detected_user = db.query(UserModel).filter(UserModel.username == username).first()
+
     if detected_user is None:
+        # immitation of a real check, so response time will be equal for real response
+        hasher.verify(password, settings.AUTH_DUMMY_HASH)
         logger.error(f"User with username='{username}' not found")
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
     logger.debug(f"User id = {detected_user.id}, level = {detected_user.lvl}")
 
     if not hasher.verify(password, detected_user.hashed_pass):
         logger.error("Wrong password")
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Wrong password")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
     return detected_user
 

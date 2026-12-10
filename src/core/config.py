@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     AUTH_SECRET_KEY: str
     AUTH_ALGORITHM: str
     AUTH_SEC_KEY_EXP_MIN: int
+    AUTH_DUMMY_HASH: str
     
     POSTGRE_URL: str
 
