@@ -8,16 +8,6 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from src.core.config import settings
 from src.core.enums import UserLevel
 
-DEFAULT_ADMIN = {
-    "username": "Admin",
-    "name": "Admin",
-    "surname": "Admin",
-    "phone": "+123456789",
-    "email": "admin@admin.com",
-    "lvl": UserLevel.ADMIN,
-}
-DEFAULT_ADMIN_PASSWORD = "Admin123!"
-
 
 class Base(DeclarativeBase):
     """Declarative base of all SQLAlchemy models. """
@@ -29,8 +19,8 @@ class PostgresManager:
 
     Singleton: every call returns the same object, the url of repeated calls is
     ignored. The first call is made on application startup (see lifespan in
-    main.py). It creates the database and the tables if they do not exist; any
-    error stops server startup.
+    main.py). It creates the database, the tables and the default admin if they
+    do not exist; any error stops server startup.
     get_session() yields one session per request and closes it after.
     
     Args:
@@ -53,24 +43,16 @@ class PostgresManager:
         self._create_database()
         self._engine = create_engine(self._url, connect_args=self._connect_args)
         self._create_tables()
-        self._session_factory = sessionmaker(
-            bind=self._engine,
-            autoflush=False,
-            autocommit=False,
-        )
+        self._session_factory = sessionmaker(bind=self._engine, autoflush=False, autocommit=False)
         self._create_admin()
         self._is_already_created = True
 
     def _create_database(self) -> None:
-        engine = create_engine(
-            self._url.set(database="postgres"),
-            isolation_level="AUTOCOMMIT",
-            connect_args=self._connect_args,
-        )
+        engine = create_engine( self._url.set(database="postgres"),
+            isolation_level="AUTOCOMMIT", connect_args=self._connect_args)
         with engine.connect() as connection:
             exists = connection.scalar(
-                text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": self._url.database}
-            )
+                text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": self._url.database})
             if not exists:
                 connection.execute(text(f'CREATE DATABASE "{self._url.database}"'))
         engine.dispose()
@@ -85,8 +67,16 @@ class PostgresManager:
         from src.models.user import User
 
         with self._session_factory() as session:
-            if session.scalar(select(User.id).where(User.username == DEFAULT_ADMIN["username"])) is None:
-                session.add(User(**DEFAULT_ADMIN, hashed_pass=hash_password(DEFAULT_ADMIN_PASSWORD)))
+            if session.scalar(select(User.id).where(User.username == settings.ADMIN_USERNAME)) is None:
+                session.add(User(
+                    username=settings.ADMIN_USERNAME,
+                    name="Admin",
+                    surname="Admin",
+                    phone=settings.ADMIN_PHONE,
+                    email=settings.ADMIN_EMAIL,
+                    lvl=UserLevel.ADMIN,
+                    hashed_pass=hash_password(settings.ADMIN_PASSWORD),
+                ))
                 session.commit()
 
     def dispose(self) -> None:

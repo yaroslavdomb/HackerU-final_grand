@@ -30,6 +30,10 @@ class Settings(BaseSettings):
         IMPORT_MAX_REPORTED_ERRORS: Maximum number of row errors returned to the client.
         EXPORT_BATCH_SIZE:          Number of rows read from the database per batch on export.
         EXPORT_FILE_NAME:           File name offered to the client on export.
+        ADMIN_USERNAME:       Username of the default admin.
+        ADMIN_PASSWORD:       Password of the default admin, used only on its creation.
+        ADMIN_EMAIL:          Email of the default admin.
+        ADMIN_PHONE:          Phone of the default admin.
     """
 
     AUTH_SECRET_KEY: str
@@ -58,6 +62,11 @@ class Settings(BaseSettings):
 
     EXPORT_BATCH_SIZE: int
     EXPORT_FILE_NAME: str
+
+    ADMIN_USERNAME: str
+    ADMIN_PASSWORD: str
+    ADMIN_EMAIL: str
+    ADMIN_PHONE: str
 
 
     # extra="ignore" = what to do with additional fields that are not defined above
