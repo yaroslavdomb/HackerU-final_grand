@@ -2,31 +2,37 @@ from collections.abc import Generator
 from typing import Annotated, Self
 
 from fastapi import Depends
-from sqlalchemy import create_engine, make_url, text
+from sqlalchemy import create_engine, make_url, select, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from src.core.config import settings
+from src.core.enums import UserLevel
+
+DEFAULT_ADMIN = {
+    "username": "Admin",
+    "name": "Admin",
+    "surname": "Admin",
+    "phone": "+123456789",
+    "email": "admin@admin.com",
+    "lvl": UserLevel.ADMIN,
+}
+DEFAULT_ADMIN_PASSWORD = "Admin123!"
 
 
 class Base(DeclarativeBase):
-    """Declarative base of all SQLAlchemy models.
-
-    Its metadata describes every table and is used by Alembic to generate
-    migrations.
-    """
+    """Declarative base of all SQLAlchemy models. """
     pass
 
 
 class PostgresManager:
-    """Creates PostgreSQL sessions for request handlers.
+    """Creates PostgreSQL sessions.
 
     Singleton: every call returns the same object, the url of repeated calls is
     ignored. The first call is made on application startup (see lifespan in
     main.py). It creates the database and the tables if they do not exist; any
-    error stops the startup.
-    get_session() yields one session per request and closes it afterwards.
-    Sessions do not autoflush; services commit and roll back explicitly.
-
+    error stops server startup.
+    get_session() yields one session per request and closes it after.
+    
     Args:
         url: PostgreSQL connection URL.
     """
@@ -52,10 +58,10 @@ class PostgresManager:
             autoflush=False,
             autocommit=False,
         )
+        self._create_admin()
         self._is_already_created = True
 
     def _create_database(self) -> None:
-        # PostgreSQL has no CREATE DATABASE IF NOT EXISTS and can not run it in a transaction
         engine = create_engine(
             self._url.set(database="postgres"),
             isolation_level="AUTOCOMMIT",
@@ -70,10 +76,18 @@ class PostgresManager:
         engine.dispose()
 
     def _create_tables(self) -> None:
-        # models import Base from this module, so a top-level import would be circular
-        from src.models import task, user  # noqa: F401
+        from src.models import task, user
 
         Base.metadata.create_all(self._engine)
+
+    def _create_admin(self) -> None:
+        from src.core.security import hash_password
+        from src.models.user import User
+
+        with self._session_factory() as session:
+            if session.scalar(select(User.id).where(User.username == DEFAULT_ADMIN["username"])) is None:
+                session.add(User(**DEFAULT_ADMIN, hashed_pass=hash_password(DEFAULT_ADMIN_PASSWORD)))
+                session.commit()
 
     def dispose(self) -> None:
         self._engine.dispose()
