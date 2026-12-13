@@ -44,3 +44,7 @@ uv add pyjwt                  # workign with JWT
 
 NOSQL
 uv add pymongo
+
+
+GENERATION:
+  uv export --format requirements-txt --no-hashes -o requirements.txt
