@@ -11,6 +11,7 @@ from src.routers.user import user_router
 from src.routers.task import task_router
 from src.routers.auth import auth_router
 from src.routers.admin import admin_router
+from src.routers.test_data import test_data_router
 from src.middleware.audit import ActionsLogMiddleware
 from src.core.security import require_allowed_origin
 from src.middleware.rate_limit import ErrorRateLimitMiddleware
@@ -41,6 +42,7 @@ app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(task_router)
 app.include_router(admin_router)
+app.include_router(test_data_router)
 
 @app.get("/")
 async def root():

@@ -94,3 +94,4 @@ There are **4** non-admin roles in the application:
 - **/api/v1/admin/health/mongo** = GET
 - **/api/v1/admin/health/postgres** = GET
 - **/api/v1/admin/level/{user_name}** = PATCH, change role of user
+- **/api/v1/admin/test** = POST, create test users (4-12), tasks per user (5-12) and actions per user (5-18); returns usernames, the password of each user is equal to the username
