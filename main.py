@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.core.config import settings
 from src.core.logging_config import setup_logging
 from src.db.mongo import mongo_manager
+from src.db.postgresql import PostgresManager
 from src.routers.user import user_router
 from src.routers.task import task_router
 from src.routers.auth import auth_router
@@ -19,7 +20,9 @@ setup_logging(level=logging.INFO)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    pg_manager = PostgresManager(url=settings.PG_URL)
     yield
+    pg_manager.dispose()
     mongo_manager.close()
     
 

@@ -6,7 +6,6 @@ from alembic import context
 from src.db.postgresql import Base
 from models.user import User
 from models.task import Task
-from models.change import Change
 
 
 # this is the Alembic Config object, which provides

@@ -1,8 +1,8 @@
 from collections.abc import Generator
-from typing import Annotated
+from typing import Annotated, Self
 
 from fastapi import Depends
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import create_engine, make_url, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from src.core.config import settings
@@ -20,7 +20,10 @@ class Base(DeclarativeBase):
 class PostgresManager:
     """Creates PostgreSQL sessions for request handlers.
 
-    The engine and session factory are created lazily on the first request.
+    Singleton: every call returns the same object, the url of repeated calls is
+    ignored. The first call is made on application startup (see lifespan in
+    main.py). It creates the database and the tables if they do not exist; any
+    error stops the startup.
     get_session() yields one session per request and closes it afterwards.
     Sessions do not autoflush; services commit and roll back explicitly.
 
@@ -28,42 +31,63 @@ class PostgresManager:
         url: PostgreSQL connection URL.
     """
 
-    def __init__(self, url: str) -> None:
-        self._url = url
-        self._engine: Engine | None = None
-        self._session_factory: sessionmaker[Session] | None = None
+    _instance: Self | None = None
+    _is_already_created = False
 
-    def _get_session_factory(self) -> sessionmaker[Session]:
-        if self._session_factory is None:
-            self._engine = create_engine(self._url)
-            self._session_factory = sessionmaker(
-                bind=self._engine,
-                autoflush=False,
-                autocommit=False,
+    def __new__(cls, url: str) -> Self:
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def __init__(self, url: str) -> None:
+        if self._is_already_created:
+            return
+        self._url = make_url(url)
+        self._connect_args = {"connect_timeout": settings.PG_CONN_TIME_SEC}
+        self._create_database()
+        self._engine = create_engine(self._url, connect_args=self._connect_args)
+        self._create_tables()
+        self._session_factory = sessionmaker(
+            bind=self._engine,
+            autoflush=False,
+            autocommit=False,
+        )
+        self._is_already_created = True
+
+    def _create_database(self) -> None:
+        # PostgreSQL has no CREATE DATABASE IF NOT EXISTS and can not run it in a transaction
+        engine = create_engine(
+            self._url.set(database="postgres"),
+            isolation_level="AUTOCOMMIT",
+            connect_args=self._connect_args,
+        )
+        with engine.connect() as connection:
+            exists = connection.scalar(
+                text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": self._url.database}
             )
-        return self._session_factory
+            if not exists:
+                connection.execute(text(f'CREATE DATABASE "{self._url.database}"'))
+        engine.dispose()
+
+    def _create_tables(self) -> None:
+        # models import Base from this module, so a top-level import would be circular
+        from src.models import task, user  # noqa: F401
+
+        Base.metadata.create_all(self._engine)
 
     def dispose(self) -> None:
-        if self._engine is not None:
-            self._engine.dispose()
-            self._engine = None
-            self._session_factory = None
+        self._engine.dispose()
 
     def get_session(self) -> Generator[Session, None, None]:
-        
-        session_fac = self._get_session_factory()
-        session = session_fac()
+        session = self._session_factory()
         try:
             yield session
         finally:
             session.close()
 
 
-pg_manager = PostgresManager(url=settings.POSTGRE_URL)
-
-
 def get_session() -> Generator[Session, None, None]:
-    yield from pg_manager.get_session()
+    yield from PostgresManager(url=settings.PG_URL).get_session()
 
 
 PgSession = Annotated[Session, Depends(get_session)]
