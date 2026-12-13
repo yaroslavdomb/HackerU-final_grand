@@ -1,69 +1,107 @@
 from collections.abc import Generator
-from typing import Annotated
+from typing import Annotated, Self
 
 from fastapi import Depends
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import create_engine, make_url, select, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from src.core.config import settings
+from src.core.enums import UserLevel
+
+DEFAULT_ADMIN = {
+    "username": "Admin",
+    "name": "Admin",
+    "surname": "Admin",
+    "phone": "+123456789",
+    "email": "admin@admin.com",
+    "lvl": UserLevel.ADMIN,
+}
+DEFAULT_ADMIN_PASSWORD = "Admin123!"
 
 
 class Base(DeclarativeBase):
-    """Declarative base of all SQLAlchemy models.
-
-    Its metadata describes every table and is used by Alembic to generate
-    migrations.
-    """
+    """Declarative base of all SQLAlchemy models. """
     pass
 
 
 class PostgresManager:
-    """Creates PostgreSQL sessions for request handlers.
+    """Creates PostgreSQL sessions.
 
-    The engine and session factory are created lazily on the first request.
-    get_session() yields one session per request and closes it afterwards.
-    Sessions do not autoflush; services commit and roll back explicitly.
-
+    Singleton: every call returns the same object, the url of repeated calls is
+    ignored. The first call is made on application startup (see lifespan in
+    main.py). It creates the database and the tables if they do not exist; any
+    error stops server startup.
+    get_session() yields one session per request and closes it after.
+    
     Args:
         url: PostgreSQL connection URL.
     """
 
-    def __init__(self, url: str) -> None:
-        self._url = url
-        self._engine: Engine | None = None
-        self._session_factory: sessionmaker[Session] | None = None
+    _instance: Self | None = None
+    _is_already_created = False
 
-    def _get_session_factory(self) -> sessionmaker[Session]:
-        if self._session_factory is None:
-            self._engine = create_engine(self._url)
-            self._session_factory = sessionmaker(
-                bind=self._engine,
-                autoflush=False,
-                autocommit=False,
+    def __new__(cls, url: str) -> Self:
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def __init__(self, url: str) -> None:
+        if self._is_already_created:
+            return
+        self._url = make_url(url)
+        self._connect_args = {"connect_timeout": settings.PG_CONN_TIME_SEC}
+        self._create_database()
+        self._engine = create_engine(self._url, connect_args=self._connect_args)
+        self._create_tables()
+        self._session_factory = sessionmaker(
+            bind=self._engine,
+            autoflush=False,
+            autocommit=False,
+        )
+        self._create_admin()
+        self._is_already_created = True
+
+    def _create_database(self) -> None:
+        engine = create_engine(
+            self._url.set(database="postgres"),
+            isolation_level="AUTOCOMMIT",
+            connect_args=self._connect_args,
+        )
+        with engine.connect() as connection:
+            exists = connection.scalar(
+                text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": self._url.database}
             )
-        return self._session_factory
+            if not exists:
+                connection.execute(text(f'CREATE DATABASE "{self._url.database}"'))
+        engine.dispose()
+
+    def _create_tables(self) -> None:
+        from src.models import task, user
+
+        Base.metadata.create_all(self._engine)
+
+    def _create_admin(self) -> None:
+        from src.core.security import hash_password
+        from src.models.user import User
+
+        with self._session_factory() as session:
+            if session.scalar(select(User.id).where(User.username == DEFAULT_ADMIN["username"])) is None:
+                session.add(User(**DEFAULT_ADMIN, hashed_pass=hash_password(DEFAULT_ADMIN_PASSWORD)))
+                session.commit()
 
     def dispose(self) -> None:
-        if self._engine is not None:
-            self._engine.dispose()
-            self._engine = None
-            self._session_factory = None
+        self._engine.dispose()
 
     def get_session(self) -> Generator[Session, None, None]:
-        
-        session_fac = self._get_session_factory()
-        session = session_fac()
+        session = self._session_factory()
         try:
             yield session
         finally:
             session.close()
 
 
-pg_manager = PostgresManager(url=settings.POSTGRE_URL)
-
-
 def get_session() -> Generator[Session, None, None]:
-    yield from pg_manager.get_session()
+    yield from PostgresManager(url=settings.PG_URL).get_session()
 
 
 PgSession = Annotated[Session, Depends(get_session)]

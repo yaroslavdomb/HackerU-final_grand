@@ -13,7 +13,8 @@ class Settings(BaseSettings):
         AUTH_ALGORITHM:       JWT signing algorithm.
         AUTH_SEC_KEY_EXP_MIN: Token lifetime in minutes.
         AUTH_DUMMY_HASH:      Dummy hash to immitate the hash calculation if there is no such user
-        POSTGRE_URL:          PostgreSQL connection URL.
+        PG_URL:               PostgreSQL connection URL.
+        PG_CONN_TIME_SEC:     PostgreSQL connection timeout, seconds.
         MONGO_URL:            MongoDB connection URL.
         MONGO_DB_NAME:        MongoDB database name.
         MONGO_SELECT_TIME_MS: MongoDB server selection timeout, ms.
@@ -36,7 +37,8 @@ class Settings(BaseSettings):
     AUTH_SEC_KEY_EXP_MIN: int
     AUTH_DUMMY_HASH: str
     
-    POSTGRE_URL: str
+    PG_URL: str
+    PG_CONN_TIME_SEC: int
 
     MONGO_URL: str
     MONGO_DB_NAME: str
