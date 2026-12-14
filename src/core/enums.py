@@ -96,6 +96,7 @@ USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
         Permissions.TASK_EDIT_DEADLINE,
         Permissions.TASK_EDIT_OWNER,
         Permissions.TASK_CREATE,
+        Permissions.TASK_DELETE,
         Permissions.TASK_APPROVE,
         Permissions.TASK_CANCEL,
         Permissions.TASK_IMPORT,
