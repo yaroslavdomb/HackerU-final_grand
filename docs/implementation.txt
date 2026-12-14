@@ -90,4 +90,15 @@ TESTING
   +++ automated population of SQL DB
       +++ 4-12 users of 4 diff types
       +++ 5-12 random tasks per each user
+  +++ automated population of NoSQL DB
       +++ 5-18 activities in Mongo per user
+  --- unit test
+      --- routers
+        --- tasks
+        --- users
+      --- services
+        +++ tasks
+        --- users
+
+DOCS
+  +++ commands.md
