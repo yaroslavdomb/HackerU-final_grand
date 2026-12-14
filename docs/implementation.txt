@@ -57,33 +57,24 @@ BE (use FastAPI + TypeHints):
 	+++ limitations
       +++ rate limits functionality
       +++ CORS
-  --- test data auto creation 
+  +++ test data auto creation 
   --- unit tests
 	+++ pagination
 	+++ filtering
 	+++ sorting
 	+++ export 
-		+++ check limitations		
+		+++ limitations		
 		+++ into csv
 	+++ input
 		+++ limitations
 		+++ from csv
-	--- caching inMemory
+	??? caching inMemory
 		
 SQL DB:
-	--- tables
-		++- tasks
-		++- users
-    --- task history
-		--- roles
-	--- roles
-		app
-      --- junior
-      --- middle
-      --- senior
-      --- teemlead
-    dba
-      --- admin
+	+++ tables
+		+++ tasks
+		+++ users
+	+++ roles
 	
 NOSQL DB (python_final_proj):
 	--- collections (python_proj_logs)
@@ -96,6 +87,7 @@ NOSQL DB (python_final_proj):
 	--- saving into archive(DB) on deletion
 
 TESTING
-  --- automated population of SQL DB
-      --- 4 types of user
-      --- 15 tasks per each of users 
+  +++ automated population of SQL DB
+      +++ 4-12 users of 4 diff types
+      +++ 5-12 random tasks per each user
+      +++ 5-18 activities in Mongo per user
