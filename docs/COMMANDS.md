@@ -12,38 +12,39 @@ uv export --format requirements-txt --no-hashes -o requirements.txt
 
 ## TESTING
 
-### verbose levels
+### args verbose levels
 
 ```bash
 -q   = short output: dots instead of test names + summary
-```
-
-```bash
 -v   = test name + result
-```
-
-```bash
 -vv  = -v + comparison of values in case of error
+-vvv = -vv + arg values are not truncated
 ```
 
+### error details verbose level
+
 ```bash
--vvv = -vv + arg values are not truncated
+--tb=auto  = regular mode, default
+--tb=short = short
+--tb=line  = one line per error
+--tb=long  = the most detailed
+--tb=no    = do not show at all
 ```
 
 ### run ALL test
 
 ```bash
-uv run pytest -v
+uv run pytest -v --tb=line
 ```
 
 ### run ALL test inside folder routers:
 
 ```bash
-uv run pytest tests/routers/test_task.py -v
+uv run pytest tests/routers/test_task.py -v --tb=line
 ```
 
 ### run single test inside folder routers:
 
 ```bash
-uv run pytest tests/routers/test_task.py::test_create_task -v
+uv run pytest tests/routers/test_task.py::test_create_task -v --tb=line
 ```
