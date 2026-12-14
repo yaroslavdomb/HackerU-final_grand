@@ -50,4 +50,4 @@ GENERATION:
   uv export --format requirements-txt --no-hashes -o requirements.txt
 
 TESTING:
-uv add --dev pytest httpx
+uv add --dev pytest httpx2 
