@@ -17,7 +17,7 @@ def check_email(email: str) -> str:
 NameStr = Annotated[str, Field(min_length=2, max_length=50)]
 EmailStr1 = Annotated[str, Field(max_length=30), AfterValidator(check_email)]
 PhoneStr = Annotated[str, Field(max_length=16, pattern=r'^\+?[1-9]\d{7,14}$')]
-PassStr = Annotated[str, Field(min_length=8, max_length=255, pattern=r'^(?=.*[A-Za-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@_]).+$')]
+PassStr = Annotated[str, Field(min_length=8, max_length=255, pattern=r'^(?=.*[A-Za-z])(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@_]).+$')]
 
 class UserBaseConf(BaseModel):
     """Base of user schemas.
