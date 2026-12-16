@@ -15,3 +15,6 @@ wheels/
 
 # tests
 src/tests
+.coverage
+coverage.json
+htmlcov/
