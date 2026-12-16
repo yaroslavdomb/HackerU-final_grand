@@ -1,11 +1,12 @@
 import logging
 from typing import Any
 
+from fastapi import HTTPException, status
 from pymongo.errors import PyMongoError
 from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.core.enums import Permissions
+from src.core.enums import Permissions, UserLevel
 from src.core.security import ensure_user_permissions
 from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
@@ -89,10 +90,22 @@ class AdminService:
         need_perm = {Permissions.ROLE_CHANGE}
         ensure_user_permissions(current_user, need_perm)
 
+        if data.lvl == UserLevel.ADMIN:
+            logger.error("Role Admin cannot be assigned")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden(role Admin cannot be assigned)")
+
+        if user_name == current_user.username:
+            logger.error("Admin cannot change own role")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden(cannot change own role)")
+
         user = self.pg_db.scalar(select(UserModel).where(UserModel.username == user_name))
         if user is None:
             logger.error("User not found")
             raise UserNotFoundError("User not found")
+
+        if user.lvl == data.lvl:
+            logger.debug("User already has this role")
+            return UserLevelUpdateOut(username=user_name, new_lvl=data.lvl, old_lvl=user.lvl)
 
         previous_lvl = user.lvl
         user.lvl = data.lvl
