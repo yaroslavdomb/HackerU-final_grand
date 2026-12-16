@@ -49,6 +49,7 @@ class Permissions(StrEnum):
     PROFILE_VIEW = "profile:view"
     HEALTH_CHECK = "health:check"
     TEST_DATA_CREATE = "test_data:create"
+    TESTS_EXECUTE = "tests:execute"
 
 USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
     UserLevel.ADMIN: {
@@ -57,7 +58,8 @@ USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
         Permissions.HEALTH_CHECK,
         Permissions.TASK_IMPORT,
         Permissions.TASK_EXPORT,
-        Permissions.TEST_DATA_CREATE
+        Permissions.TEST_DATA_CREATE,
+        Permissions.TESTS_EXECUTE
     },
     UserLevel.JUNIOR: {
         Permissions.TASK_READ,
