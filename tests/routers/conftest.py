@@ -10,7 +10,6 @@ from src.db.postgresql import get_session
 from src.models.user import User
 from src.routers.admin import admin_router, get_admin_service
 from src.routers.auth import auth_router, get_auth_service
-from src.routers.diagnostic import diagnostic_router, get_diagnostic_service
 from src.routers.task import get_task_service, task_router
 from src.routers.user import get_user_service, user_router
 from src.services.task import TaskService
@@ -42,19 +41,12 @@ def auth_service() -> Mock:
 
 
 @pytest.fixture
-def diagnostic_service() -> Mock:
-    return Mock()
-
-
-@pytest.fixture
-def app(db: Mock, user_service: Mock, admin_service: Mock, auth_service: Mock, diagnostic_service: Mock) -> FastAPI:
+def app(db: Mock, user_service: Mock, admin_service: Mock, auth_service: Mock) -> FastAPI:
     app = FastAPI()
     app.include_router(task_router)
     app.include_router(user_router)
     app.include_router(admin_router)
     app.include_router(auth_router)
-    app.include_router(diagnostic_router)
-    app.dependency_overrides[get_diagnostic_service] = lambda: diagnostic_service
     app.dependency_overrides[get_session] = lambda: db
     app.dependency_overrides[get_task_service] = lambda: TaskService(db=db, mongo_db=Mock())
     app.dependency_overrides[get_user_service] = lambda: user_service
