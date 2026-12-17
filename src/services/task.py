@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.core.config import settings
 from src.core.enums import EXTRA_CONDITION, Permissions, TaskStatus, UserLevel
-from src.core.helper import to_utc
+from src.core.helper import escaping, to_utc
 from src.core.security import ensure_user_permissions
 from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
@@ -357,11 +357,12 @@ class TaskService:
 
     def _add_search_clause(self, stmt: Select, params: TaskFilterParams) -> Select:
         
-        valid_search = params.search.strip()
-        if not valid_search:
+        trimmed_search = params.search.strip()
+        if not trimmed_search:
             return stmt
 
-        pattern = f"%{valid_search}%"
+        safe_search = escaping(trimmed_search)
+        pattern = f"%{safe_search}%"
         stmt = stmt.where(
             or_(
                 TaskModel.title.ilike(pattern),
