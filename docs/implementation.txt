@@ -58,7 +58,9 @@ BE (use FastAPI + TypeHints):
       +++ rate limits functionality
       +++ CORS
   +++ test data auto creation 
-  --- unit tests
+  +++ unit tests
+    +++ routers
+    +++ services
 	+++ pagination
 	+++ filtering
 	+++ sorting
