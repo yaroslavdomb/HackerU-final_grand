@@ -44,9 +44,10 @@ pythonpath = ["."]
 [tool.coverage.run]
 source = ["src"]
 branch = true
+omit = ["src/core/logging_config.py","src/gen_test_data/*"]
 
 [tool.coverage.report]
 include_namespace_packages = true
 show_missing = true
 skip_covered = true
-fail_under = 61
+fail_under = 78
