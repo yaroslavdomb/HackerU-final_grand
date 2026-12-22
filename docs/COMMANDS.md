@@ -48,3 +48,35 @@ uv run pytest tests/routers/test_task.py -v --tb=line
 ```bash
 uv run pytest tests/routers/test_task.py::test_create_task -v --tb=line
 ```
+
+## RUFF
+
+### check whole project
+
+```bash
+uv run ruff check
+```
+
+### check project with issues grouped by rules
+
+```bash
+uv run ruff check --statistics
+```
+
+### check project + apply safety fixes
+
+```bash
+uv run ruff check --fix
+```
+
+### check specific rule, one line per issue, without cache
+
+```bash
+uv run ruff check --select B008 --output-format concise --no-cache
+```
+
+### clear cache
+
+```bash
+uv run ruff clean
+```
