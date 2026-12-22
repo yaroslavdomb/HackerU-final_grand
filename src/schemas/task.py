@@ -1,12 +1,10 @@
-import json
 from datetime import datetime
-from typing import Any, Literal
+from typing import Literal
 
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.core.enums import TaskStatus
-from src.models.task import Task as TaskModel
 from src.schemas.page import PageInfo
 
 RESERVED_QUERY_PARAMS = {

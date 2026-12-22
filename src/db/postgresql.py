@@ -57,7 +57,8 @@ class PostgresManager:
         engine.dispose()
 
     def _create_tables(self) -> None:
-        from src.models import task, user
+        # registers the models in Base.metadata before create_all
+        from src.models import task, user  # noqa: F401
 
         Base.metadata.create_all(self._engine)
 

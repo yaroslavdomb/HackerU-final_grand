@@ -1,6 +1,6 @@
 import json
 import logging
-from datetime import UTC, datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from bson.errors import BSONError

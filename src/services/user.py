@@ -1,10 +1,8 @@
 import logging
 from datetime import datetime
-from typing import Any
 
 from sqlalchemy import select
 
-from src.core.config import settings
 from src.core.helper import to_utc
 from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
