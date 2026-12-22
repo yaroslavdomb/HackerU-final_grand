@@ -1,5 +1,6 @@
 import logging
 from datetime import date
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -28,7 +29,7 @@ def get_admin_service(pg_db: PgSession, mongo_db: MongoDb) -> AdminService:
 
 
 @admin_router.get("/health/mongo")
-def check_mongo_connection(service: AdminService = Depends(get_admin_service),  current_user: UserModel = Depends(get_current_user)):
+def check_mongo_connection(service: Annotated[AdminService, Depends(get_admin_service)],  current_user: Annotated[UserModel, Depends(get_current_user)]):
 
     logger.debug("Start check_mongo_connection router")
 
@@ -39,7 +40,7 @@ def check_mongo_connection(service: AdminService = Depends(get_admin_service),  
 
 
 @admin_router.get("/health/postgres")
-def check_postgres_connection(service: AdminService = Depends(get_admin_service), current_user: UserModel = Depends(get_current_user)):
+def check_postgres_connection(service: Annotated[AdminService, Depends(get_admin_service)], current_user: Annotated[UserModel, Depends(get_current_user)]):
 
     logger.debug("Start check_mongo_connection router")
 
@@ -50,8 +51,8 @@ def check_postgres_connection(service: AdminService = Depends(get_admin_service)
 
 
 @admin_router.patch("/level/{user_name}", status_code=status.HTTP_200_OK)
-def update_user_level(user_name: str, data: UserLevelUpdateIn, current_user: UserModel = Depends(get_current_user),
-    service: AdminService = Depends(get_admin_service)) -> UserLevelUpdateOut:
+def update_user_level(user_name: str, data: UserLevelUpdateIn, current_user: Annotated[UserModel, Depends(get_current_user)],
+    service: Annotated[AdminService, Depends(get_admin_service)]) -> UserLevelUpdateOut:
 
     logger.debug("Start update_user_level router")
 
@@ -64,8 +65,8 @@ def update_user_level(user_name: str, data: UserLevelUpdateIn, current_user: Use
 
 
 @admin_router.post("/checkup", status_code=status.HTTP_200_OK)
-def execute_checkup(data: DiagnosticIn, current_user: UserModel = Depends(get_current_user),
-    service: AdminService = Depends(get_admin_service)) -> DiagnosticFullOut | DiagnosticShortOut:
+def execute_checkup(data: DiagnosticIn, current_user: Annotated[UserModel, Depends(get_current_user)],
+    service: Annotated[AdminService, Depends(get_admin_service)]) -> DiagnosticFullOut | DiagnosticShortOut:
 
     logger.debug("Start execute_checkup router")
 
@@ -79,11 +80,11 @@ def execute_checkup(data: DiagnosticIn, current_user: UserModel = Depends(get_cu
 
 @admin_router.get("/checkup")
 def get_checkup_results(
-    date_from: date | None = Query(default=None, alias="from"),
-    date_to: date | None = Query(default=None, alias="to"),
-    test_id: str | None = Query(default=None, alias="id"),
-    current_user: UserModel = Depends(get_current_user),
-    service: AdminService = Depends(get_admin_service)) -> list[DiagnosticFullOut]:
+    current_user: Annotated[UserModel, Depends(get_current_user)],
+    service: Annotated[AdminService, Depends(get_admin_service)],
+    date_from: Annotated[date | None, Query(alias="from")] = None,
+    date_to: Annotated[date | None, Query(alias="to")] = None,
+    test_id: Annotated[str | None, Query(alias="id")] = None) -> list[DiagnosticFullOut]:
 
     logger.debug("Start get_checkup_results router")
 

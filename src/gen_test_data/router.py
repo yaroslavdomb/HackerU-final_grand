@@ -1,4 +1,5 @@
 import logging
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -18,8 +19,8 @@ def get_test_data_service(pg_db: PgSession, mongo_db: MongoDb) -> TestDataServic
 
 
 @test_data_router.post("", status_code=status.HTTP_201_CREATED)
-def create_test_data(data: AdminTestDataIn, current_user: UserModel = Depends(get_current_user),
-    service: TestDataService = Depends(get_test_data_service)) -> AdminTestDataOut:
+def create_test_data(data: AdminTestDataIn, current_user: Annotated[UserModel, Depends(get_current_user)],
+    service: Annotated[TestDataService, Depends(get_test_data_service)]) -> AdminTestDataOut:
 
     logger.debug("Start create_test_data router")
 

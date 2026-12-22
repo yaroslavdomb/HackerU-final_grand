@@ -1,4 +1,5 @@
 import logging
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from user_agents import parse
@@ -27,7 +28,7 @@ def extract_and_store_client_metadata(request: Request) -> None:
 
 
 @auth_router.post("/register", status_code=status.HTTP_201_CREATED, dependencies=[Depends(extract_and_store_client_metadata)])
-def new_user_registration(data: UserRegistrationIn, service: AuthService = Depends(get_auth_service)
+def new_user_registration(data: UserRegistrationIn, service: Annotated[AuthService, Depends(get_auth_service)]
 ) -> dict[str, str]:
     logger.debug("Start new_user_registration router")
 
@@ -38,7 +39,7 @@ def new_user_registration(data: UserRegistrationIn, service: AuthService = Depen
 
 
 @auth_router.post("/login", response_model=UserLoginOut, dependencies=[Depends(extract_and_store_client_metadata)])
-def user_login(data: UserLoginIn, service: AuthService = Depends(get_auth_service)) -> UserLoginOut:
+def user_login(data: UserLoginIn, service: Annotated[AuthService, Depends(get_auth_service)]) -> UserLoginOut:
     
     logger.info("start user_login router")
     

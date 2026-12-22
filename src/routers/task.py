@@ -43,9 +43,9 @@ def get_task_service(db: PgSession, mongo_db: MongoDb) -> TaskService:
                   response_model=TaskCreateOut, 
                   status_code=status.HTTP_201_CREATED)
 def create_new_task(
-    data: TaskCreateIn, 
-    current_user: UserModel = Depends(get_current_user),
-    service: TaskService = Depends(get_task_service)) -> TaskCreateOut:
+    data: TaskCreateIn,
+    current_user: Annotated[UserModel, Depends(get_current_user)],
+    service: Annotated[TaskService, Depends(get_task_service)]) -> TaskCreateOut:
 
     logger.debug("Start create_new_task router")
     try:
@@ -56,9 +56,9 @@ def create_new_task(
 
 @task_router.post("/import", status_code=status.HTTP_204_NO_CONTENT)
 def import_tasks(
-    file: UploadFile = File(...),
-    current_user: UserModel = Depends(get_current_user),
-    service: TaskService = Depends(get_task_service)) -> None:
+    file: Annotated[UploadFile, File()],
+    current_user: Annotated[UserModel, Depends(get_current_user)],
+    service: Annotated[TaskService, Depends(get_task_service)]) -> None:
 
     logger.debug("Start import_tasks router")
     content = file.file.read(IMPORT_MAX_FILE_SIZE + 1)
@@ -73,8 +73,8 @@ def import_tasks(
 @task_router.get("/export", response_class=TaskExportOut)
 def export_tasks(
     params: Annotated[TaskFilterParams, Depends()],
-    current_user: UserModel = Depends(get_current_user),
-    service: TaskService = Depends(get_task_service)) -> TaskExportOut:
+    current_user: Annotated[UserModel, Depends(get_current_user)],
+    service: Annotated[TaskService, Depends(get_task_service)]) -> TaskExportOut:
 
     logger.debug("Start export_tasks router")
     content = service.export_tasks(params, current_user)
@@ -87,8 +87,8 @@ def export_tasks(
 @task_router.patch("/{task_id}")
 def change_task( task_id: int, 
                 data: TaskChangeIn, 
-                current_user: UserModel = Depends(get_current_user), 
-                service: TaskService = Depends(get_task_service)) -> None:
+                current_user: Annotated[UserModel, Depends(get_current_user)],
+                service: Annotated[TaskService, Depends(get_task_service)]) -> None:
     logger.debug("Start change_task router")
     try:
         return service.change_task(data, task_id, current_user)
@@ -99,8 +99,8 @@ def change_task( task_id: int,
 
 
 @task_router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_task( task_id: int, current_user: UserModel = Depends(get_current_user),
-    service: TaskService = Depends(get_task_service)) -> None:
+def delete_task( task_id: int, current_user: Annotated[UserModel, Depends(get_current_user)],
+    service: Annotated[TaskService, Depends(get_task_service)]) -> None:
     
     logger.info("Start delete_task router")
     
@@ -113,7 +113,7 @@ def delete_task( task_id: int, current_user: UserModel = Depends(get_current_use
 
 
 @task_router.get("/", response_model=TasksReadOut)
-def get_multiple_tasks(params: Annotated[TaskQueryParams, Depends()], current_user: UserModel = Depends(get_current_user), service: TaskService = Depends(get_task_service)) -> TasksReadOut:
+def get_multiple_tasks(params: Annotated[TaskQueryParams, Depends()], current_user: Annotated[UserModel, Depends(get_current_user)], service: Annotated[TaskService, Depends(get_task_service)]) -> TasksReadOut:
     
     logger.debug("Start get_tasks router")
     
@@ -121,7 +121,7 @@ def get_multiple_tasks(params: Annotated[TaskQueryParams, Depends()], current_us
 
 
 @task_router.get("/{task_id}/changes", response_model=list[ActionLogOut])
-def get_task_changes(task_id: int, current_user: UserModel = Depends(get_current_user), service: TaskService = Depends(get_task_service)) -> list[ActionLogOut]:
+def get_task_changes(task_id: int, current_user: Annotated[UserModel, Depends(get_current_user)], service: Annotated[TaskService, Depends(get_task_service)]) -> list[ActionLogOut]:
 
     logger.debug("Start get_task_changes router")
 
@@ -135,7 +135,7 @@ def get_task_changes(task_id: int, current_user: UserModel = Depends(get_current
 
 
 @task_router.get("/{task_id}", response_model=TaskReadOut)
-def get_single_task(task_id: int, current_user: UserModel = Depends(get_current_user),  service: TaskService = Depends(get_task_service)) -> TaskReadOut:
+def get_single_task(task_id: int, current_user: Annotated[UserModel, Depends(get_current_user)],  service: Annotated[TaskService, Depends(get_task_service)]) -> TaskReadOut:
     
     logger.debug("Start get_single_task router")
     

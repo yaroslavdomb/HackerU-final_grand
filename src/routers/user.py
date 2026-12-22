@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -20,7 +21,7 @@ def get_user_service(pg_db: PgSession, mongo_db: MongoDb) -> UserService:
 
 
 @user_router.get("/{username}/profile", response_model=UserProfileOut)
-def get_user_profile(username: str, activity_since: datetime, service: UserService = Depends(get_user_service), current_user: UserModel = Depends(get_current_user),) -> UserProfileOut:
+def get_user_profile(username: str, activity_since: datetime, service: Annotated[UserService, Depends(get_user_service)], current_user: Annotated[UserModel, Depends(get_current_user)],) -> UserProfileOut:
     
     logger.debug("start get_user_profile router")
 

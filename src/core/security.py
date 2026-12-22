@@ -1,5 +1,6 @@
 import logging
 from datetime import UTC, datetime, timedelta, timezone
+from typing import Annotated
 
 import jwt
 from fastapi import Depends, HTTPException, Request, status
@@ -88,7 +89,8 @@ def decode_auth_token(token: str) -> dict :
     return payload
 
 
-def get_current_user (request: Request, db: PgSession, creds: HTTPAuthorizationCredentials = Depends(sec_scheme)) -> UserModel:
+def get_current_user (request: Request, db: PgSession,
+                      creds: Annotated[HTTPAuthorizationCredentials, Depends(sec_scheme)]) -> UserModel:
     logger.debug("Start get_current_user")
     token_payload = decode_auth_token(creds.credentials)
     uname = token_payload.get("username")
