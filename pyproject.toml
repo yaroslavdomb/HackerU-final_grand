@@ -60,6 +60,8 @@ fail_under = 90
 [tool.ruff]
 extend-exclude = ["alembic"]
 
-
 [tool.ruff.lint]
 ignore = []
+
+[tool.mypy]
+explicit_package_bases = true
