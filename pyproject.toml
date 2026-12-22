@@ -35,6 +35,8 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx2>=2.18.1",
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
 ]
 
 [tool.pytest.ini_options]
@@ -50,4 +52,4 @@ omit = ["src/core/logging_config.py","src/gen_test_data/*"]
 include_namespace_packages = true
 show_missing = true
 skip_covered = true
-fail_under = 78
+fail_under = 90
