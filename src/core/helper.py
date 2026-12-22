@@ -8,4 +8,4 @@ def to_utc(dt: datetime) -> datetime:
 
 
 def escaping(value: str) -> str:
-    return value.replace("%", "\\%").replace("_", "\\_")
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
