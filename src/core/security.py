@@ -60,7 +60,7 @@ def get_token(username:str, password:str, db: PgSession) -> UserLoginOut:
     return UserLoginOut(token=new_token)
 
 
-def decode_auth_token(token: str) -> dict :
+def decode_auth_token(token: str) -> dict[str, object] :
     logger.debug("Start decode_auth_token")
     try:
         payload = jwt.decode(token, settings.AUTH_SECRET_KEY, algorithms=[settings.AUTH_ALGORITHM])
@@ -115,7 +115,7 @@ def get_current_user (request: Request, db: PgSession,
 
 def ensure_user_permissions (user: UserModel, required_permissions: set[Permissions]) -> None:
     logger.debug ("Start ensure_user_permissions, user_id=%s, access_level=%s", user.id, user.lvl)
-    allowed_to_user = USER_PERMISSION.get(UserLevel(user.lvl))
+    allowed_to_user = USER_PERMISSION.get(UserLevel(user.lvl), set())
     if not required_permissions.issubset(allowed_to_user):
         logger.error("User has no enough permissions!")
         logger.debug(f"Allowed: {allowed_to_user}\nNeeded:{required_permissions}")

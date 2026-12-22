@@ -7,7 +7,7 @@ from bson.errors import BSONError
 from fastapi import Request
 from pymongo.errors import PyMongoError
 from starlette.concurrency import run_in_threadpool
-from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import Response
 
 from src.db.mongo import mongo_manager
@@ -44,7 +44,9 @@ async def get_response_error_detail( response: Response) -> tuple[Response, Any]
 
         # recreate response
         raw_body = b""
-        async for chunk in response.body_iterator:
+
+        # mypy see it as Response, but actually it's StreamingResponse that has body_iterator
+        async for chunk in response.body_iterator:  # type: ignore[attr-defined]
             raw_body += chunk if isinstance(chunk, bytes) else chunk.encode("utf-8")
 
         response = Response(content=raw_body, status_code=response.status_code,
@@ -77,7 +79,7 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
     The record is written in a thread pool so the event loop is not blocked;
     a failed write is logged and never changes the response.
     """
-    async def dispatch(self, request: Request, call_next):
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         path = request.url.path
         collection_name = detect_collection_name(path)
 

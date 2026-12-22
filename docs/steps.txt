@@ -56,3 +56,8 @@ uv run pytest -q --cov=src --cov-report=term-missing
 # after edditing pyproject.toml
 uv run pytest -q --cov
 uv run pytest -q --cov --cov-fail-under=53
+
+ANALYZING:
+uv add --dev ruff mypy
+uv run ruff check
+uv run mypy

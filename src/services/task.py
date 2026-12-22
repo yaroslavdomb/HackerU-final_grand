@@ -350,8 +350,10 @@ class TaskService:
             raise TaskDeletionError("Failed to delete task") from exc
 
 
-    def _add_search_clause(self, stmt: Select, params: TaskFilterParams) -> Select:
-        
+    def _add_search_clause(self, stmt: Select[TaskModel], params: TaskFilterParams) -> Select[TaskModel]:
+
+        if params.search is None:
+            return stmt
         trimmed_search = params.search.strip()
         if not trimmed_search:
             return stmt
@@ -367,7 +369,7 @@ class TaskService:
         return stmt
 
 
-    def _add_filter_clauses(self, stmt: Select, params: TaskFilterParams) -> Select:
+    def _add_filter_clauses(self, stmt: Select[TaskModel], params: TaskFilterParams) -> Select[TaskModel]:
         if params.id is not None:
             stmt = stmt.where(TaskModel.id == params.id)
 
@@ -398,7 +400,7 @@ class TaskService:
         return stmt
 
     # the creation of task will be the second ordering key
-    def _apply_task_sorting(self, stmt: Select, params: TaskFilterParams) -> Select:
+    def _apply_task_sorting(self, stmt: Select[TaskModel], params: TaskFilterParams) -> Select[TaskModel]:
         sort_map = {
             "id": TaskModel.id,
             "title": TaskModel.title,

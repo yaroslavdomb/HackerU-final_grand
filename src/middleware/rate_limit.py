@@ -2,7 +2,9 @@ import time
 
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
-from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from starlette.types import ASGIApp
+from starlette.responses import Response
 
 from src.core.config import settings
 
@@ -25,7 +27,8 @@ class ErrorRateLimitMiddleware(BaseHTTPMiddleware):
         errors_per_ip: Times of recent error responses per IP.
         blocked_until: Time when the block ends per blocked IP.
     """
-    def __init__(self, app) -> None:
+    # app = next step in excution
+    def __init__(self, app: ASGIApp) -> None:
         super().__init__(app)
         self.errors_per_ip: dict[str, list[float]] = {}
         self.blocked_until: dict[str, float] = {}
@@ -36,7 +39,7 @@ class ErrorRateLimitMiddleware(BaseHTTPMiddleware):
             return forwarded.split(",")[0].strip()
         return request.client.host if request.client else "unknown"
 
-    async def dispatch(self, request: Request, call_next):
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         now = time.monotonic()
         ip = self._get_client_ip(request)
 

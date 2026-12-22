@@ -85,8 +85,8 @@ def generate_task(owner: UserModel, creator: UserModel, now: datetime) -> TaskMo
     was_started = status in {TaskStatus.IN_PROGRESS, TaskStatus.IN_REVIEW, TaskStatus.CLOSED}
     if was_started or (status == TaskStatus.CANCELLED and random.choice([True, False])):
         started_at = random_moment(created_at, now)
-    if status == TaskStatus.CLOSED:
-        finished_at = random_moment(started_at, now)
+        if status == TaskStatus.CLOSED:
+            finished_at = random_moment(started_at, now)
 
     return TaskModel(
         title=generate_title(),
@@ -145,7 +145,7 @@ def generate_action(user: UserModel, tasks: list[TaskModel], now: datetime) -> d
 
 def generate_actions(users: list[UserModel], tasks: list[TaskModel], actions_per_user: int, now: datetime) -> list[dict[str, Any]]:
     """Build audit records for saved users; each user acts on the tasks they own."""
-    actions = []
+    actions: list[dict[str, Any]] = []
     for user in users:
         own_tasks = [task for task in tasks if task.owner == user.id]
         actions.extend(generate_action(user, own_tasks, now) for _ in range(actions_per_user))

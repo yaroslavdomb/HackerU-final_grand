@@ -1,4 +1,5 @@
 import logging
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
@@ -20,7 +21,7 @@ from src.routers.user import user_router
 setup_logging(level=logging.INFO)
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     pg_manager = PostgresManager(url=settings.PG_URL)
     yield
     pg_manager.dispose()
@@ -45,5 +46,5 @@ app.include_router(admin_router)
 app.include_router(test_data_router)
 
 @app.get("/")
-async def root():
+async def root() -> dict[str, str]:
     return {"status": "999!!!!"}      # http://127.0.0.1:8000/

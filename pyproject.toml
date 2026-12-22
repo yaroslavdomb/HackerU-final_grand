@@ -65,3 +65,10 @@ ignore = []
 
 [tool.mypy]
 explicit_package_bases = true
+strict = true
+files = ["main.py", "src"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "user_agents"
+ignore_missing_imports = true

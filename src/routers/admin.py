@@ -1,6 +1,6 @@
 import logging
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -29,7 +29,7 @@ def get_admin_service(pg_db: PgSession, mongo_db: MongoDb) -> AdminService:
 
 
 @admin_router.get("/health/mongo")
-def check_mongo_connection(service: Annotated[AdminService, Depends(get_admin_service)],  current_user: Annotated[UserModel, Depends(get_current_user)]):
+def check_mongo_connection(service: Annotated[AdminService, Depends(get_admin_service)],  current_user: Annotated[UserModel, Depends(get_current_user)]) -> dict[str, Any]:
 
     logger.debug("Start check_mongo_connection router")
 
@@ -40,7 +40,7 @@ def check_mongo_connection(service: Annotated[AdminService, Depends(get_admin_se
 
 
 @admin_router.get("/health/postgres")
-def check_postgres_connection(service: Annotated[AdminService, Depends(get_admin_service)], current_user: Annotated[UserModel, Depends(get_current_user)]):
+def check_postgres_connection(service: Annotated[AdminService, Depends(get_admin_service)], current_user: Annotated[UserModel, Depends(get_current_user)]) -> dict[str, Any]:
 
     logger.debug("Start check_mongo_connection router")
 

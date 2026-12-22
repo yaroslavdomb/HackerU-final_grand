@@ -80,3 +80,11 @@ uv run ruff check --select B008 --output-format concise --no-cache
 ```bash
 uv run ruff clean
 ```
+
+## MYPY
+
+### check the project (config located in pyproject.toml)
+
+```bash
+uv run mypy
+```

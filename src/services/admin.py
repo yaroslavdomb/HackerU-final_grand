@@ -94,15 +94,18 @@ def select_test_files(category: DiagnosticCategory) -> list[str]:
 def format_missing(lines: list[int]) -> str:
     """Joins line numbers into ranges: [1, 2, 3, 7] -> "1-3, 7"."""
     ranges: list[str] = []
-    start = prev = None
+    start: int | None = None
+    prev: int = 0
     for line in sorted(lines):
         if start is None:
-            start = prev = line
+            start = line
+            prev = line
         elif line == prev + 1:
             prev = line
         else:
             ranges.append(str(start) if start == prev else f"{start}-{prev}")
-            start = prev = line
+            start = line
+            prev = line
     if start is not None:
         ranges.append(str(start) if start == prev else f"{start}-{prev}")
     return ", ".join(ranges)
@@ -127,7 +130,8 @@ def parse_junit(path: Path) -> list[dict[str, str]]:
 def parse_coverage(path: Path, module: str | None) -> tuple[list[dict[str, Any]], float]:
     data = json.loads(path.read_text(encoding="utf-8"))
     files: list[dict[str, Any]] = []
-    covered = total = 0
+    covered = 0
+    total = 0
 
     for file_name, info in sorted(data["files"].items()):
         file = file_name.replace("\\", "/")
@@ -224,7 +228,7 @@ class AdminService:
         self.mongo_db = mongo_db
 
 
-    def check_mongo_health(self, current_user) -> dict[str, Any]:
+    def check_mongo_health(self, current_user: UserModel) -> dict[str, Any]:
 
         logger.debug("Start check_mongo_health service")
 
@@ -241,7 +245,7 @@ class AdminService:
         return {"status": "ok", "database": self.mongo_db.name, "collections": collections}
 
 
-    def check_postgres_health(self, current_user) -> dict[str, Any]:
+    def check_postgres_health(self, current_user: UserModel) -> dict[str, Any]:
 
         logger.debug("Start check_postgres_health service")
 
