@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from typing import Any
 from unittest.mock import Mock
 
@@ -19,7 +19,7 @@ from src.services.auth import AuthService, UserAlreadyExistsError
 MakeUser = Callable[..., User]
 
 PASSWORD = "Password1!"
-CREATED_AT = datetime(2026, 1, 1, tzinfo=timezone.utc)
+CREATED_AT = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 @pytest.fixture

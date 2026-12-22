@@ -5,7 +5,7 @@ import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -58,32 +58,26 @@ include_namespace_packages = True
 
 class HealthCheckError(Exception):
     """A database health check failed; the router answers 503."""
-    pass
 
 
 class UserNotFoundError(Exception):
     """The user whose role is being changed does not exist; the router answers 404."""
-    pass
 
 
 class UserLevelUpdateError(Exception):
     """Saving the new role failed in the database; the router answers 500."""
-    pass
 
 
 class DiagnosticError(Exception):
     """pytest could not be executed or produced no results; the router answers 500."""
-    pass
 
 
 class DiagnosticStorageError(Exception):
     """Reading or writing tests_actions_log failed; the router answers 503."""
-    pass
 
 
 class DiagnosticNotFoundError(Exception):
     """No checkup with the given id; the router answers 404."""
-    pass
 
 
 def select_test_files(category: DiagnosticCategory) -> list[str]:
@@ -158,7 +152,7 @@ def parse_coverage(path: Path, module: str | None) -> tuple[list[dict[str, Any]]
 def execute_tests(category: DiagnosticCategory) -> dict[str, Any]:
     """Executes pytest with coverage for the category and returns the full result."""
     test_files = select_test_files(category)
-    executed_at = datetime.now(timezone.utc)
+    executed_at = datetime.now(UTC)
     started = time.monotonic()
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -343,9 +337,9 @@ class AdminService:
 
             period: dict[str, datetime] = {}
             if date_from is not None:
-                period["$gte"] = datetime.combine(date_from, datetime.min.time(), tzinfo=timezone.utc)
+                period["$gte"] = datetime.combine(date_from, datetime.min.time(), tzinfo=UTC)
             if date_to is not None:
-                period["$lt"] = datetime.combine(date_to + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc)
+                period["$lt"] = datetime.combine(date_to + timedelta(days=1), datetime.min.time(), tzinfo=UTC)
             query = {"executed_at": period} if period else {}
 
             return [to_full_out(document) for document in collection.find(query).sort("executed_at", 1)]

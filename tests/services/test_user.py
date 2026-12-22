@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from typing import Any
 from unittest.mock import MagicMock, Mock
 
@@ -13,7 +13,7 @@ from src.services.user import UserNotFoundError, UserService
 MakeUser = Callable[..., User]
 MakeTask = Callable[..., Task]
 
-SINCE = datetime(2026, 1, 1, tzinfo=timezone.utc)
+SINCE = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 @pytest.fixture

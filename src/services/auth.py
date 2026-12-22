@@ -13,7 +13,6 @@ logger = logging.getLogger(__name__)
 class UserAlreadyExistsError(Exception):
     """Registration violated a database constraint, for example the username
     is already taken; the router answers 409."""
-    pass
 
 
 class AuthService:

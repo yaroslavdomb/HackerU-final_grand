@@ -11,7 +11,6 @@ from src.core.enums import UserLevel
 
 class Base(DeclarativeBase):
     """Declarative base of all SQLAlchemy models. """
-    pass
 
 
 class PostgresManager:
@@ -82,7 +81,7 @@ class PostgresManager:
     def dispose(self) -> None:
         self._engine.dispose()
 
-    def get_session(self) -> Generator[Session, None, None]:
+    def get_session(self) -> Generator[Session]:
         session = self._session_factory()
         try:
             yield session
@@ -90,7 +89,7 @@ class PostgresManager:
             session.close()
 
 
-def get_session() -> Generator[Session, None, None]:
+def get_session() -> Generator[Session]:
     yield from PostgresManager(url=settings.PG_URL).get_session()
 
 

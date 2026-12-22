@@ -1,5 +1,6 @@
 from enum import StrEnum
 
+
 class TaskStatus(StrEnum):
     """Status of a task.
 

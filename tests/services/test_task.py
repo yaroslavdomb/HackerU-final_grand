@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 from unittest.mock import MagicMock, Mock
 
@@ -11,7 +11,13 @@ from src.core.config import settings
 from src.core.enums import TaskStatus, UserLevel
 from src.models.task import Task
 from src.models.user import User
-from src.schemas.task import TaskChangeIn, TaskCreateIn, TaskFilterParams, TaskQueryParams, TaskReadOut
+from src.schemas.task import (
+    TaskChangeIn,
+    TaskCreateIn,
+    TaskFilterParams,
+    TaskQueryParams,
+    TaskReadOut,
+)
 from src.services.task import (
     TaskCreationError,
     TaskDeletionError,
@@ -47,7 +53,7 @@ def import_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_create_task(service: TaskService, db: Mock, make_user: MakeUser) -> None:
     def fake_refresh(task: Task, attribute_names: list[str]) -> None:
         task.id = 10
-        task.created_at = datetime.now(timezone.utc)
+        task.created_at = datetime.now(UTC)
 
     db.refresh.side_effect = fake_refresh
     result = service.create_task(TaskCreateIn(title="New", owner=2, content="Text"), make_user(UserLevel.TLEAD))
@@ -154,7 +160,7 @@ def test_change_task(service: TaskService, db: Mock, make_user: MakeUser, make_t
         (UserLevel.JUNIOR, {"status": TaskStatus.IN_PROGRESS}),
         (UserLevel.JUNIOR, {"severity": 5}),
         (UserLevel.MIDDLE, {"owner": 2}),
-        (UserLevel.MIDDLE, {"deadline": datetime(2026, 2, 1, tzinfo=timezone.utc)}),
+        (UserLevel.MIDDLE, {"deadline": datetime(2026, 2, 1, tzinfo=UTC)}),
         (UserLevel.MIDDLE, {"status": TaskStatus.CLOSED}),
         (UserLevel.SENIOR, {"status": TaskStatus.CANCELLED}),
     ],
@@ -179,7 +185,7 @@ def test_change_task_not_found(service: TaskService, db: Mock, make_user: MakeUs
 def test_change_started_at_only_once(
     service: TaskService, db: Mock, make_user: MakeUser, make_task: MakeTask
 ) -> None:
-    started_at = datetime(2026, 1, 2, tzinfo=timezone.utc)
+    started_at = datetime(2026, 1, 2, tzinfo=UTC)
     task = make_task(started_at=started_at)
     db.get.return_value = task
     service.change_task(TaskChangeIn(started_at=started_at + timedelta(days=1)), 1, make_user(UserLevel.MIDDLE))
@@ -211,7 +217,7 @@ def test_finish_before_creation(service: TaskService, db: Mock, make_user: MakeU
 
 
 def test_deadline_before_start(service: TaskService, db: Mock, make_user: MakeUser, make_task: MakeTask) -> None:
-    started_at = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    started_at = datetime(2026, 1, 5, tzinfo=UTC)
     db.get.return_value = make_task(started_at=started_at)
 
     with pytest.raises(TaskEditionError):

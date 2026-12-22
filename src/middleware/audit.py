@@ -1,14 +1,14 @@
-import logging
-from datetime import datetime, timezone
-from fastapi import Request
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.concurrency import run_in_threadpool
 import json
-from starlette.responses import Response
+import logging
+from datetime import UTC, datetime, timezone
 from typing import Any
 
-from src.db.mongo import mongo_manager
+from fastapi import Request
+from starlette.concurrency import run_in_threadpool
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import Response
 
+from src.db.mongo import mongo_manager
 
 logger = logging.getLogger(__name__)
 
@@ -114,7 +114,7 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
                     "input": safe_body,
                     "err_details": error_detail,
                     "status_code": response.status_code,
-                    "executed_at": datetime.now(timezone.utc),
+                    "executed_at": datetime.now(UTC),
                     "user_name" : user_name,
                     "user_level": user_level,
                     "clients_metadata": client_meta

@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime, timezone
 from typing import Any
 from unittest.mock import Mock
 
@@ -164,7 +164,7 @@ def test_update_user_level_invalid_body(client: TestClient, admin_service: Mock,
 # ---------- /checkup ----------
 
 CHECKUP_URL = "/api/v1/admin/checkup"
-EXECUTED_AT = datetime(2026, 12, 16, 10, 0, tzinfo=timezone.utc)
+EXECUTED_AT = datetime(2026, 12, 16, 10, 0, tzinfo=UTC)
 TEST_ID = "6761f0c2a1b2c3d4e5f60718"
 SHORT_BODY = {"category": "Tasks", "response_type": "Short"}
 FULL_BODY = {"category": "Tasks", "response_type": "Full"}

@@ -1,9 +1,21 @@
 from datetime import datetime
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func, text, Enum
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.db.postgresql import Base
 from src.core.enums import TaskStatus
+from src.db.postgresql import Base
+
 
 class Task (Base):
     """Task, table `tasks`.

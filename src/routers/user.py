@@ -1,15 +1,15 @@
 import logging
 from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from src.db.postgresql import PgSession
+from src.core.enums import Permissions
+from src.core.security import ensure_user_permissions, get_current_user
 from src.db.mongo import MongoDb
+from src.db.postgresql import PgSession
+from src.models.user import User as UserModel
 from src.schemas.user import UserProfileOut
 from src.services.user import UserNotFoundError, UserService
-from src.models.user import User as UserModel
-from src.core.security import ensure_user_permissions, get_current_user
-from src.core.enums import Permissions
-
 
 logger = logging.getLogger(__name__)
 user_router = APIRouter(prefix="/api/v1/users", tags=["users"])

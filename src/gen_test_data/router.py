@@ -5,9 +5,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from src.core.security import get_current_user
 from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
-from src.models.user import User as UserModel
 from src.gen_test_data.schemas import AdminTestDataIn, AdminTestDataOut
 from src.gen_test_data.service import TestDataCreationError, TestDataService
+from src.models.user import User as UserModel
 
 logger = logging.getLogger(__name__)
 test_data_router = APIRouter(prefix="/api/v1/admin/gen-data", tags=["admin"])

@@ -1,16 +1,17 @@
 import logging
-from pwdlib import PasswordHash
-from fastapi import Depends, HTTPException, status, Request
-from datetime import datetime, timedelta, timezone
-import jwt
-from sqlalchemy import select
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from datetime import UTC, datetime, timedelta, timezone
 
+import jwt
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pwdlib import PasswordHash
+from sqlalchemy import select
+
+from src.core.config import settings
+from src.core.enums import USER_PERMISSION, Permissions, UserLevel
+from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
 from src.schemas.user import UserLoginOut
-from src.db.postgresql import PgSession
-from src.core.config import settings 
-from src.core.enums import Permissions, USER_PERMISSION, UserLevel
 
 logger = logging.getLogger(__name__)
 hasher = PasswordHash.recommended()
@@ -44,8 +45,8 @@ def produce_new_token (user: UserModel) -> str:
     payload = { 
         "username": user.username, 
         "lvl": user.lvl,
-        "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.AUTH_SEC_KEY_EXP_MIN),
-        "iat": datetime.now(timezone.utc)
+        "exp": datetime.now(UTC) + timedelta(minutes=settings.AUTH_SEC_KEY_EXP_MIN),
+        "iat": datetime.now(UTC)
     }
     return jwt.encode(payload, settings.AUTH_SECRET_KEY, algorithm=settings.AUTH_ALGORITHM)
 

@@ -1,7 +1,7 @@
 import logging
 import random
 import string
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
 from pymongo.errors import PyMongoError
@@ -11,9 +11,9 @@ from src.core.enums import USER_PERMISSION, Permissions, TaskStatus, UserLevel
 from src.core.security import ensure_user_permissions, hash_password
 from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
+from src.gen_test_data.schemas import AdminTestDataIn, AdminTestDataOut
 from src.models.task import Task as TaskModel
 from src.models.user import User as UserModel
-from src.gen_test_data.schemas import AdminTestDataIn, AdminTestDataOut
 from src.schemas.user import UserRegistrationIn
 
 logger = logging.getLogger(__name__)
@@ -27,7 +27,6 @@ TASK_REASONS = ["Requested by the customer", "Found during code review", "Planne
 
 class TestDataCreationError(Exception):
     """Saving the test data failed in one of the databases; the router answers 500."""
-    pass
 
 
 def random_moment(start: datetime, end: datetime) -> datetime:
@@ -171,7 +170,7 @@ class TestDataService:
         need_perm = {Permissions.TEST_DATA_CREATE}
         ensure_user_permissions(current_user, need_perm)
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         try:
             # flush sends the rows to the database, so the ids are known before the commit
             users = generate_users(data.users_count, now)

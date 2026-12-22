@@ -1,24 +1,23 @@
 import logging
-
-from sqlalchemy import select
 from datetime import datetime
 from typing import Any
 
-from src.db.postgresql import PgSession
-from src.db.mongo import MongoDb
-from src.models.user import User as UserModel
-from src.models.task import Task as TaskModel
-from src.schemas.user import UserProfileOut, ActionLogOut
-from src.schemas.task import TaskReadOut
-from src.core.helper import to_utc
+from sqlalchemy import select
+
 from src.core.config import settings
+from src.core.helper import to_utc
+from src.db.mongo import MongoDb
+from src.db.postgresql import PgSession
+from src.models.task import Task as TaskModel
+from src.models.user import User as UserModel
+from src.schemas.task import TaskReadOut
+from src.schemas.user import ActionLogOut, UserProfileOut
 
 logger = logging.getLogger(__name__)
 
 
 class UserNotFoundError(Exception):
     """The requested profile does not exist; the router answers 404."""
-    pass
 
 #"executed_at": {"$gte": since}
 

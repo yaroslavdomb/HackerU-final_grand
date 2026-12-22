@@ -1,9 +1,11 @@
-from sqlalchemy import Integer, String, text, func, DateTime, Enum
-from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 
-from src.db.postgresql import Base
+from sqlalchemy import DateTime, Enum, Integer, String, func, text
+from sqlalchemy.orm import Mapped, mapped_column
+
 from src.core.enums import UserLevel
+from src.db.postgresql import Base
+
 
 class User (Base):
   """Application user, table `users`.

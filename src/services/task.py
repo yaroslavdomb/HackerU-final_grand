@@ -3,11 +3,12 @@ import io
 import logging
 import math
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from pathlib import Path
+
 from fastapi import HTTPException, status
 from pydantic import ValidationError
-from sqlalchemy import asc, desc, func, insert, or_, select, Select
+from sqlalchemy import Select, asc, desc, func, insert, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.core.config import settings
@@ -38,35 +39,29 @@ IMPORT_MAX_FILE_SIZE = settings.IMPORT_MAX_FILE_SIZE_MB * 1024 * 1024
 class TaskCreationError(Exception):
     """The database rejected a new task, for example an unknown owner;
     the router answers 400."""
-    pass
 
 
 class TaskImportError(Exception):
     """The import file is invalid (extension, encoding, columns or rows)
     or the database rejected the rows; the router answers 400."""
-    pass
 
 
 class TaskImportTooLargeError(TaskImportError):
     """The import file is larger than IMPORT_MAX_FILE_SIZE_MB; the router answers 413."""
-    pass
 
 
 class TaskEditionError(Exception):
     """The change is not valid, for example the finish time is before the
     creation time or the deadline is before the start, or the database
     rejected the update; the router answers 400."""
-    pass
 
 
 class TaskDeletionError(Exception):
     """The database failed to delete the task; the router answers 400."""
-    pass
 
 
 class TaskNotFoundError(Exception):
     """There is no task with the requested id; the router answers 404."""
-    pass
 
 
 class TaskService:
@@ -279,7 +274,7 @@ class TaskService:
                 logger.error(f"Finished time ({finished_at}) before task creation({task.created_at})")
                 raise TaskEditionError("Finished time before task creation")
             if task.started_at is None:
-                now = datetime.now(timezone.utc)
+                now = datetime.now(UTC)
                 task.started_at = min(now, finished_at)
                 logger.warning(f"change_task, task {task.id} marked as started!")
             elif finished_at < task.started_at:

@@ -1,5 +1,6 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from unittest.mock import Mock
+
 from fastapi.testclient import TestClient
 
 from src.core.enums import TaskStatus, UserLevel
@@ -33,7 +34,7 @@ def test_create_task(client: TestClient, db: Mock, current_user: User) -> None:
     current_user.lvl = UserLevel.TLEAD
     def fake_refresh(task: Task, attribute_names: list[str]) -> None:
         task.id = 1
-        task.created_at = datetime.now(timezone.utc)
+        task.created_at = datetime.now(UTC)
 
     db.refresh.side_effect = fake_refresh
     response = client.post("/api/v1/tasks/", json={"title": "New task", "owner": 1, "content": "Some content"})
@@ -57,7 +58,7 @@ def test_get_single_task(client: TestClient, db: Mock) -> None:
         title="Test task",
         owner=1,
         content="Some content",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         created_by=1,
         severity=0,
         status=TaskStatus.PENDING,

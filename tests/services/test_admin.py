@@ -1,7 +1,7 @@
 import json
 import subprocess
 from collections.abc import Callable
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime, timezone
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, Mock
@@ -513,12 +513,12 @@ def test_get_checkup_results_without_filters(service: AdminService, collection: 
             date(2026, 12, 1),
             date(2026, 12, 16),
             {
-                "$gte": datetime(2026, 12, 1, tzinfo=timezone.utc),
-                "$lt": datetime(2026, 12, 17, tzinfo=timezone.utc),
+                "$gte": datetime(2026, 12, 1, tzinfo=UTC),
+                "$lt": datetime(2026, 12, 17, tzinfo=UTC),
             },
         ),
-        (date(2026, 12, 1), None, {"$gte": datetime(2026, 12, 1, tzinfo=timezone.utc)}),
-        (None, date(2026, 12, 16), {"$lt": datetime(2026, 12, 17, tzinfo=timezone.utc)}),
+        (date(2026, 12, 1), None, {"$gte": datetime(2026, 12, 1, tzinfo=UTC)}),
+        (None, date(2026, 12, 16), {"$lt": datetime(2026, 12, 17, tzinfo=UTC)}),
     ],
 )
 def test_get_checkup_results_period(

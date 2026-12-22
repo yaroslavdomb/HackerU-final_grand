@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from unittest.mock import Mock
 
 import pytest
@@ -10,7 +10,7 @@ from src.schemas.user import UserProfileOut
 from src.services.user import UserNotFoundError
 
 PROFILE_URL = "/api/v1/users/test_user/profile"
-ACTIVITY_SINCE = datetime(2026, 12, 1, tzinfo=timezone.utc)
+ACTIVITY_SINCE = datetime(2026, 12, 1, tzinfo=UTC)
 PARAMS = {"activity_since": ACTIVITY_SINCE.isoformat()}
 
 

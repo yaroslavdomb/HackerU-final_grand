@@ -1,7 +1,8 @@
-from pydantic import BaseModel, ConfigDict, Field, AfterValidator
-from typing import Annotated, Any
-from email_validator import EmailNotValidError, validate_email
 from datetime import datetime
+from typing import Annotated, Any
+
+from email_validator import EmailNotValidError, validate_email
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from src.core.enums import UserLevel
 from src.schemas.task import TaskReadOut
