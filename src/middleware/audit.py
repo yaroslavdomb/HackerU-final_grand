@@ -3,7 +3,9 @@ import logging
 from datetime import UTC, datetime, timezone
 from typing import Any
 
+from bson.errors import BSONError
 from fastapi import Request
+from pymongo.errors import PyMongoError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
@@ -54,7 +56,7 @@ async def get_response_error_detail( response: Response) -> tuple[Response, Any]
                 payload = json.loads(raw_body.decode("utf-8"))
                 if isinstance(payload, dict):
                     error_detail = payload.get("detail")
-            except Exception:
+            except (ValueError, RecursionError):
                 error_detail = raw_body.decode("utf-8", errors="replace")
 
     return response, error_detail
@@ -119,7 +121,7 @@ class ActionsLogMiddleware(BaseHTTPMiddleware):
                     "user_level": user_level,
                     "clients_metadata": client_meta
                 })
-        except Exception as exc:
+        except (PyMongoError, BSONError, OverflowError) as exc:
             logger.error(f"Failed to write audit log: {request.method} | {path} | {exc}")
 
         return response

@@ -173,7 +173,7 @@ def execute_tests(category: DiagnosticCategory) -> dict[str, Any]:
         logger.info(f"Execute tests, category={category}: {' '.join(test_files)}")
         try:
             result = subprocess.run(
-                command, cwd=PROJECT_ROOT, capture_output=True, text=True,
+                command, check=False, cwd=PROJECT_ROOT, capture_output=True, text=True,
                 encoding="utf-8", timeout=CHECKUP_TIMEOUT_SEC,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
