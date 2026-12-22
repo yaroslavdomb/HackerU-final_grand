@@ -39,6 +39,9 @@ dev = [
     "ruff>=0.17.8",
 ]
 
+[tool.uv]
+link-mode = "copy"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
@@ -53,3 +56,10 @@ include_namespace_packages = true
 show_missing = true
 skip_covered = true
 fail_under = 90
+
+[tool.ruff]
+extend-exclude = ["alembic"]
+
+
+[tool.ruff.lint]
+ignore = ["F401"]
