@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, Mock
 import pytest
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
+from pymongo.errors import AutoReconnect, ConnectionFailure, ServerSelectionTimeoutError
 from starlette.responses import PlainTextResponse, Response
 
 from src.middleware.audit import (
@@ -175,13 +176,23 @@ def test_plain_text_error_logged(client: TestClient, user_logs: Mock) -> None:
     assert logged_record(user_logs)["err_details"] == "plain error"
 
 
-def test_mongo_failure_does_not_break_response(client: TestClient, user_logs: Mock) -> None:
-    user_logs.insert_one.side_effect = Exception("Mongo is down")
+class TestMongoFailure:
+    MONGO_ERRORS = (ServerSelectionTimeoutError, AutoReconnect, ConnectionFailure)
+    call_count = 0
 
-    response = client.get("/api/v1/tasks")
+    @pytest.mark.parametrize("run", range(4))
+    def test_mongo_failure_does_not_break_response(
+        self, client: TestClient, user_logs: Mock, run: int
+    ) -> None:
+        error_cls = TestMongoFailure.MONGO_ERRORS[TestMongoFailure.call_count % 3]
+        TestMongoFailure.call_count += 1
+        user_logs.insert_one.side_effect = error_cls("Mongo is down")
 
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+        response = client.get("/api/v1/tasks")
+
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
+        user_logs.insert_one.assert_called_once()
 
 
 # ---------- helpers ----------
