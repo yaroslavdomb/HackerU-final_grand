@@ -8,17 +8,18 @@ from pathlib import Path
 
 from fastapi import HTTPException, status
 from pydantic import ValidationError
-from sqlalchemy import Select, asc, desc, func, insert, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from src.core.config import settings
 from src.core.enums import EXTRA_CONDITION, Permissions, TaskStatus, UserLevel
-from src.core.helper import escaping, to_utc
+from src.core.helper import to_utc
 from src.core.security import ensure_user_permissions
 from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
 from src.models.task import Task as TaskModel
 from src.models.user import User as UserModel
+from src.repositories.action_log import ActionLogRepository
+from src.repositories.task import TaskRepository
 from src.schemas.page import PageInfo
 from src.schemas.task import (
     TaskChangeIn,
@@ -84,8 +85,8 @@ class TaskService:
         mongo_db: MongoDB database.
     """
     def __init__(self, db: PgSession, mongo_db: MongoDb) -> None:
-        self.db = db
-        self.mongo_db = mongo_db
+        self.tasks = TaskRepository(db)
+        self.action_logs = ActionLogRepository(mongo_db)
 
     def create_task(self, data: TaskCreateIn, current_user: UserModel) -> TaskCreateOut:
         logger.debug("Start create_new_task service")
@@ -98,15 +99,12 @@ class TaskService:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                                 detail="Has no enough permissions")
         new_task = TaskModel(**data.model_dump(), created_by=current_user.id)
-        self.db.add(new_task)
         try:
-            self.db.commit()
+            self.tasks.create(new_task)
         except IntegrityError as exc:
             logger.error(f"create_task, IntegrityError: {exc.orig}")
-            self.db.rollback()
             raise TaskCreationError("Was not able to create a new task") from exc
 
-        self.db.refresh(new_task, attribute_names=["id", "created_at"])
         return TaskCreateOut(id=new_task.id, created_at=new_task.created_at)
 
     def _parse_import_file(self, filename: str | None, content: bytes) -> list[TaskCreateIn]:
@@ -183,13 +181,9 @@ class TaskService:
 
         rows = [{**task.model_dump(exclude_none=True), "created_by": current_user.id} for task in tasks]
         try:
-            batch_size = settings.IMPORT_BATCH_SIZE
-            for start in range(0, len(rows), batch_size):
-                self.db.execute(insert(TaskModel), rows[start:start + batch_size])
-            self.db.commit()
+            self.tasks.bulk_insert(rows, settings.IMPORT_BATCH_SIZE)
         except IntegrityError as exc:
             logger.error(f"import_tasks, IntegrityError: {exc.orig}")
-            self.db.rollback()
             raise TaskImportError("Was not able to import tasks") from exc
 
         logger.info(f"import_tasks, user {current_user.username} imported {len(rows)} tasks")
@@ -208,15 +202,8 @@ class TaskService:
         writer.writerow(columns)
         yield buffer.getvalue()
 
-        stmt = select(TaskModel)
-        if params.search:
-            stmt = self._add_search_clause(stmt, params)
-        stmt = self._add_filter_clauses(stmt, params)
-        stmt = self._apply_task_sorting(stmt, params)
-        stmt = stmt.execution_options(yield_per=settings.EXPORT_BATCH_SIZE)
-
         exported = 0
-        for batch in self.db.scalars(stmt).partitions():
+        for batch in self.tasks.stream(params, settings.EXPORT_BATCH_SIZE):
             buffer.seek(0)
             buffer.truncate(0)
             for task in batch:
@@ -224,7 +211,6 @@ class TaskService:
             yield buffer.getvalue()
 
             exported += len(batch)
-            self.db.expunge_all()
 
         logger.info(f"export_tasks, {exported} tasks exported")
 
@@ -314,7 +300,7 @@ class TaskService:
 
         self._check_permissions(data, current_user)
 
-        task_to_update = self.db.get(TaskModel, task_id)
+        task_to_update = self.tasks.get_by_id(task_id)
         if task_to_update is None:
             logger.warning(f"change_task, Task with id = {task_id} not found")
             raise TaskNotFoundError("Task not found")
@@ -322,10 +308,9 @@ class TaskService:
         self._validate_changes_and_update(task_to_update, data)
 
         try:
-            self.db.commit()
+            self.tasks.save()
         except IntegrityError as exc:
             logger.error(f"change_task, IntegrityError: {exc.orig}")
-            self.db.rollback()
             raise TaskEditionError("Was not able to update task") from exc
 
 
@@ -336,86 +321,16 @@ class TaskService:
         needed_permissions = {Permissions.TASK_DELETE}
         ensure_user_permissions(current_user, needed_permissions)
 
-        stmt = select(TaskModel).where(TaskModel.id == task_id)
-        task_found = self.db.scalar(stmt)
+        task_found = self.tasks.get_by_id(task_id)
         if task_found is None:
             raise TaskNotFoundError("Task not found")
 
         try:
-            self.db.delete(task_found)
-            self.db.commit()
+            self.tasks.delete(task_found)
         except SQLAlchemyError as exc:
             logger.error(f"Failed to delete task {task_id}, hard mode")
-            self.db.rollback()
             raise TaskDeletionError("Failed to delete task") from exc
 
-
-    def _add_search_clause(self, stmt: Select[TaskModel], params: TaskFilterParams) -> Select[TaskModel]:
-
-        if params.search is None:
-            return stmt
-        trimmed_search = params.search.strip()
-        if not trimmed_search:
-            return stmt
-
-        safe_search = escaping(trimmed_search)
-        pattern = f"%{safe_search}%"
-        stmt = stmt.where(
-            or_(
-                TaskModel.title.ilike(pattern),
-                TaskModel.content.ilike(pattern),
-            )
-        )
-        return stmt
-
-
-    def _add_filter_clauses(self, stmt: Select[TaskModel], params: TaskFilterParams) -> Select[TaskModel]:
-        if params.id is not None:
-            stmt = stmt.where(TaskModel.id == params.id)
-
-        if params.owner is not None:
-            stmt = stmt.where(TaskModel.owner == params.owner)
-
-        if params.created_at is not None:
-            stmt = stmt.where(TaskModel.created_at == params.created_at)
-
-        if params.created_by is not None:
-            stmt = stmt.where(TaskModel.created_by == params.created_by)
-
-        if params.started_at is not None:
-            stmt = stmt.where(TaskModel.started_at == params.started_at)
-
-        if params.finished_at is not None:
-            stmt = stmt.where(TaskModel.finished_at == params.finished_at)
-
-        if params.severity is not None:
-            stmt = stmt.where(TaskModel.severity == params.severity)
-
-        if params.deadline is not None:
-            stmt = stmt.where(TaskModel.deadline == params.deadline)
-
-        if params.status is not None:
-            stmt = stmt.where(TaskModel.status == params.status)
-
-        return stmt
-
-    # the creation of task will be the second ordering key
-    def _apply_task_sorting(self, stmt: Select[TaskModel], params: TaskFilterParams) -> Select[TaskModel]:
-        sort_map = {
-            "id": TaskModel.id,
-            "title": TaskModel.title,
-            "owner": TaskModel.owner,
-            "created_at": TaskModel.created_at,
-            "created_by": TaskModel.created_by,
-            "started_at": TaskModel.started_at,
-            "finished_at": TaskModel.finished_at,
-            "severity": TaskModel.severity,
-            "deadline": TaskModel.deadline,
-            "status": TaskModel.status,
-        }
-        column = sort_map[params.sort_by]
-        direction = desc(column) if params.order == "desc" else asc(column)
-        return stmt.order_by(direction, TaskModel.created_at)
 
     def _calculate_page_info(self, params: TaskQueryParams, total_records: int, items_count: int) -> PageInfo:
         page_size = params.limit
@@ -442,14 +357,7 @@ class TaskService:
         needed_permissions = {Permissions.TASK_READ}
         ensure_user_permissions(current_user, needed_permissions)
 
-        stmt = select(TaskModel)
-        if params.search:
-            stmt = self._add_search_clause(stmt, params)
-        stmt = self._add_filter_clauses(stmt, params)
-
-        total_records = self.db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-        paged_stmt = self._apply_task_sorting(stmt, params).limit(params.limit).offset(params.offset)
-        curr_page_tasks = self.db.scalars(paged_stmt).all()
+        curr_page_tasks, total_records = self.tasks.get_page(params)
         page = self._calculate_page_info(params, total_records, len(curr_page_tasks))
 
         return TasksReadOut(tasks=curr_page_tasks, page_info=page)
@@ -461,8 +369,7 @@ class TaskService:
         needed_permissions = {Permissions.TASK_READ}
         ensure_user_permissions(current_user, needed_permissions)
 
-        stmt = select(TaskModel).where(TaskModel.id == task_id)
-        result = self.db.scalars(stmt).first()
+        result = self.tasks.get_by_id(task_id)
         if result is None:
             raise TaskNotFoundError("Task not found")
 
@@ -472,13 +379,10 @@ class TaskService:
     def get_task_changes(self, task_id: int) -> list[ActionLogOut]:
         logger.debug("Start get_task_changes service")
 
-        if self.db.get(TaskModel, task_id) is None:
+        if self.tasks.get_by_id(task_id) is None:
             logger.warning(f"get_task_changes, Task with id = {task_id} not found")
             raise TaskNotFoundError("Task not found")
 
-        records = self.mongo_db["user_actions_logs"].find(
-            {"method": "PATCH", "path": f"/api/v1/tasks/{task_id}"},
-            {"_id": 0},
-        ).sort("executed_at", 1)
+        records = self.action_logs.find_task_changes(task_id)
 
         return [ActionLogOut.model_validate(doc) for doc in records]

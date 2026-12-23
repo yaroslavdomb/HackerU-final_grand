@@ -5,14 +5,12 @@ import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from bson import ObjectId
 from fastapi import HTTPException, status
 from pymongo.errors import PyMongoError
-from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.core.enums import Permissions, UserLevel
@@ -20,6 +18,9 @@ from src.core.security import ensure_user_permissions
 from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
+from src.repositories.checkup import CheckupRepository
+from src.repositories.health import HealthRepository
+from src.repositories.user import UserRepository
 from src.schemas.diagnostic import (
     CaseStatus,
     DiagnosticCategory,
@@ -34,7 +35,6 @@ logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TESTS_DIR = PROJECT_ROOT / "tests"
-CHECKUP_COLLECTION_NAME = "tests_actions_log"
 CHECKUP_TIMEOUT_SEC = 300
 
 # name of the test files (tests/**/test_<name>.py) and of the src files (<name>.py) of a category
@@ -224,8 +224,9 @@ class AdminService:
         mongo_db: MongoDB database.
     """
     def __init__(self, pg_db: PgSession, mongo_db: MongoDb) -> None:
-        self.pg_db = pg_db
-        self.mongo_db = mongo_db
+        self.users = UserRepository(pg_db)
+        self.health = HealthRepository(pg_db, mongo_db)
+        self.checkups = CheckupRepository(mongo_db)
 
 
     def check_mongo_health(self, current_user: UserModel) -> dict[str, Any]:
@@ -236,13 +237,12 @@ class AdminService:
         ensure_user_permissions(current_user, need_perm)
 
         try:
-            self.mongo_db.command("ping")
-            collections = self.mongo_db.list_collection_names()
+            database, collections = self.health.check_mongo()
         except PyMongoError as exc:
             logger.error(f"PyMongoError: {exc}")
             raise HealthCheckError(f"MongoDB connection failed: {exc}") from exc
 
-        return {"status": "ok", "database": self.mongo_db.name, "collections": collections}
+        return {"status": "ok", "database": database, "collections": collections}
 
 
     def check_postgres_health(self, current_user: UserModel) -> dict[str, Any]:
@@ -253,11 +253,7 @@ class AdminService:
         ensure_user_permissions(current_user, need_perm)
 
         try:
-            self.pg_db.execute(text("SELECT 1"))
-            inspector = inspect(self.pg_db.bind)
-            tables = inspector.get_table_names() if inspector else []
-            database = self.pg_db.bind.engine.url.database if self.pg_db.bind else None
-
+            database, tables = self.health.check_postgres()
         except SQLAlchemyError as exc:
             logger.error(f"SQLAlchemyError: {exc}")
             raise HealthCheckError(f"PostgreSQL connection failed: {exc}") from exc
@@ -280,7 +276,7 @@ class AdminService:
             logger.error("Admin cannot change own role")
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden(cannot change own role)")
 
-        user = self.pg_db.scalar(select(UserModel).where(UserModel.username == user_name))
+        user = self.users.get_by_username(user_name)
         if user is None:
             logger.error("User not found")
             raise UserNotFoundError("User not found")
@@ -292,10 +288,9 @@ class AdminService:
         previous_lvl = user.lvl
         user.lvl = data.lvl
         try:
-            self.pg_db.commit()
+            self.users.save()
         except SQLAlchemyError as exc:
             logger.error(f"Failed to update user level: {exc}")
-            self.pg_db.rollback()
             raise UserLevelUpdateError("Failed to update user level") from exc
 
         return UserLevelUpdateOut(username=user_name, new_lvl=data.lvl, old_lvl=previous_lvl)
@@ -310,12 +305,12 @@ class AdminService:
 
         record = execute_tests(data.category)
         try:
-            inserted = self.mongo_db[CHECKUP_COLLECTION_NAME].insert_one(dict(record))
+            inserted_id = self.checkups.insert(record)
         except PyMongoError as exc:
             logger.error(f"Failed to save test results: {exc}")
             raise DiagnosticStorageError("Failed to save test results") from exc
 
-        full = to_full_out({"_id": inserted.inserted_id, **record})
+        full = to_full_out({"_id": inserted_id, **record})
         if data.response_type == ResponseType.FULL:
             return full
         return DiagnosticShortOut(**full.model_dump(include=set(DiagnosticShortOut.model_fields)))
@@ -330,23 +325,15 @@ class AdminService:
         need_perm = {Permissions.TESTS_EXECUTE}
         ensure_user_permissions(current_user, need_perm)
 
-        collection = self.mongo_db[CHECKUP_COLLECTION_NAME]
         try:
             if test_id is not None:
-                document = collection.find_one({"_id": ObjectId(test_id)}) if ObjectId.is_valid(test_id) else None
+                document = self.checkups.find_by_id(test_id)
                 if document is None:
                     logger.error(f"Checkup id={test_id} not found")
                     raise DiagnosticNotFoundError("Checkup not found")
                 return [to_full_out(document)]
 
-            period: dict[str, datetime] = {}
-            if date_from is not None:
-                period["$gte"] = datetime.combine(date_from, datetime.min.time(), tzinfo=UTC)
-            if date_to is not None:
-                period["$lt"] = datetime.combine(date_to + timedelta(days=1), datetime.min.time(), tzinfo=UTC)
-            query = {"executed_at": period} if period else {}
-
-            return [to_full_out(document) for document in collection.find(query).sort("executed_at", 1)]
+            return [to_full_out(document) for document in self.checkups.find_by_period(date_from, date_to)]
         except PyMongoError as exc:
             logger.error(f"Failed to read test results: {exc}")
             raise DiagnosticStorageError("Failed to read test results") from exc

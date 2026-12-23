@@ -53,7 +53,7 @@ def test_create_task_forbidden(client: TestClient, db: Mock, current_user: User)
 
 
 def test_get_single_task(client: TestClient, db: Mock) -> None:
-    db.scalars.return_value.first.return_value = Task(
+    db.get.return_value = Task(
         id=1,
         title="Test task",
         owner=1,
@@ -72,7 +72,7 @@ def test_get_single_task(client: TestClient, db: Mock) -> None:
 
 # configure first call return when the call will be executed
 def test_get_single_task_not_found(client: TestClient, db: Mock) -> None:
-    db.scalars.return_value.first.return_value = None
+    db.get.return_value = None
     response = client.get("/api/v1/tasks/1230")
 
     assert response.status_code == 404

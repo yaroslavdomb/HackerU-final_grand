@@ -96,13 +96,13 @@ def test_create_task_db_error(service: TaskService, db: Mock, make_user: MakeUse
 # ---------- read ----------
 
 def test_get_single_task(service: TaskService, db: Mock, make_user: MakeUser, make_task: MakeTask) -> None:
-    db.scalars.return_value.first.return_value = make_task(id=5)
+    db.get.return_value = make_task(id=5)
 
     assert service.get_single_task(5, make_user()).id == 5
 
 
 def test_get_single_task_not_found(service: TaskService, db: Mock, make_user: MakeUser) -> None:
-    db.scalars.return_value.first.return_value = None
+    db.get.return_value = None
 
     with pytest.raises(TaskNotFoundError):
         service.get_single_task(999, make_user())
@@ -114,7 +114,7 @@ def test_get_single_task_forbidden(service: TaskService, db: Mock, make_user: Ma
         service.get_single_task(1, make_user(UserLevel.ADMIN))
 
     assert exc.value.status_code == 403
-    db.scalars.assert_not_called()
+    db.get.assert_not_called()
 
 
 def test_get_multiple_tasks(service: TaskService, db: Mock, make_user: MakeUser, make_task: MakeTask) -> None:
@@ -242,7 +242,7 @@ def test_change_task_db_error(service: TaskService, db: Mock, make_user: MakeUse
 
 def test_delete_task(service: TaskService, db: Mock, make_user: MakeUser, make_task: MakeTask) -> None:
     task = make_task()
-    db.scalar.return_value = task
+    db.get.return_value = task
     service.delete_task(1, make_user(UserLevel.TLEAD))
 
     db.delete.assert_called_once_with(task)
@@ -250,7 +250,7 @@ def test_delete_task(service: TaskService, db: Mock, make_user: MakeUser, make_t
 
 
 def test_delete_task_not_found(service: TaskService, db: Mock, make_user: MakeUser) -> None:
-    db.scalar.return_value = None
+    db.get.return_value = None
 
     with pytest.raises(TaskNotFoundError):
         service.delete_task(999, make_user(UserLevel.TLEAD))
@@ -267,7 +267,7 @@ def test_delete_task_forbidden(service: TaskService, db: Mock, make_user: MakeUs
 
 
 def test_delete_task_db_error(service: TaskService, db: Mock, make_user: MakeUser, make_task: MakeTask) -> None:
-    db.scalar.return_value = make_task()
+    db.get.return_value = make_task()
     db.commit.side_effect = SQLAlchemyError("connection lost")
 
     with pytest.raises(TaskDeletionError):

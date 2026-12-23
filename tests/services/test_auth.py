@@ -54,7 +54,7 @@ def refresh_sets_id(db: Mock) -> None:
 def stored_user(db: Mock, make_user: MakeUser) -> User:
     user = make_user(UserLevel.SENIOR)
     user.hashed_pass = hash_password(PASSWORD)
-    db.query.return_value.filter.return_value.first.return_value = user
+    db.scalar.return_value = user
     return user
 
 
@@ -138,7 +138,7 @@ def test_login_user(service: AuthService, stored_user: User) -> None:
 
 
 def test_login_user_not_found(service: AuthService, db: Mock) -> None:
-    db.query.return_value.filter.return_value.first.return_value = None
+    db.scalar.return_value = None
 
     with pytest.raises(HTTPException) as exc:
         service.login_user(UserLoginIn(username="nobody", password=PASSWORD))

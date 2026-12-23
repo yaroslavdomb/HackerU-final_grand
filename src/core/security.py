@@ -6,12 +6,12 @@ import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
-from sqlalchemy import select
 
 from src.core.config import settings
 from src.core.enums import USER_PERMISSION, Permissions, UserLevel
 from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
+from src.repositories.user import UserRepository
 from src.schemas.user import UserLoginOut
 
 logger = logging.getLogger(__name__)
@@ -24,10 +24,10 @@ def hash_password(password: str) -> str:
 
 def get_user_by_pass(username: str, password: str, db: PgSession) -> UserModel:
     logger.debug("Start get_user_by_pass")
-    detected_user = db.query(UserModel).filter(UserModel.username == username).first()
+    detected_user = UserRepository(db).get_by_username(username)
 
     if detected_user is None:
-        # immitation of a real check, so response time will be equal for real response
+        # immitation of a real check, so response time for non-existed user will be equal for existing user response (timing attack protection)
         hasher.verify(password, settings.AUTH_DUMMY_HASH)
         logger.error(f"User with username='{username}' not found")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
@@ -100,8 +100,7 @@ def get_current_user (request: Request, db: PgSession,
                             detail="Invalid token payload",
                             headers={"WWW-Authenticate": "Bearer"})
         
-    stmt = select(UserModel).where(UserModel.username == uname)
-    user = db.scalar(stmt)
+    user = UserRepository(db).get_by_username(str(uname))
 
     if user is None:
         logger.error("Fake token - no such user in DB")

@@ -15,6 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.core.enums import UserLevel
 from src.models.user import User
+from src.repositories.checkup import CHECKUP_COLLECTION_NAME
 from src.schemas.diagnostic import (
     DiagnosticCategory,
     DiagnosticFullOut,
@@ -24,7 +25,6 @@ from src.schemas.diagnostic import (
 )
 from src.schemas.user import UserLevelUpdateIn
 from src.services.admin import (
-    CHECKUP_COLLECTION_NAME,
     AdminService,
     DiagnosticError,
     DiagnosticNotFoundError,
@@ -60,7 +60,7 @@ def admin(make_user: MakeUser) -> User:
 def inspector(monkeypatch: pytest.MonkeyPatch) -> Mock:
     inspector = Mock()
     inspector.get_table_names.return_value = ["users", "tasks"]
-    monkeypatch.setattr("src.services.admin.inspect", lambda bind: inspector)
+    monkeypatch.setattr("src.repositories.health.inspect", lambda bind: inspector)
     return inspector
 
 
@@ -130,7 +130,7 @@ def test_check_postgres_health_db_error(service: AdminService, db: Mock, inspect
 def test_check_postgres_health_no_inspector_no_bind(
     service: AdminService, db: Mock, admin: User, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("src.services.admin.inspect", lambda bind: None)
+    monkeypatch.setattr("src.repositories.health.inspect", lambda bind: None)
     db.bind = None
 
     result = service.check_postgres_health(admin)
