@@ -1,22 +1,12 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
-
-# Virtual environments
-.venv
-
 # secrets
 .env
 !.env.example
 
+# caches
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
 # tests
 .coverage
-coverage.json
-htmlcov/
-.ruff_cache/
-.pytest_cache/
-.mypy_cache/
