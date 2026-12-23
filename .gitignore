@@ -14,7 +14,9 @@ wheels/
 !.env.example
 
 # tests
-src/tests
 .coverage
 coverage.json
 htmlcov/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
