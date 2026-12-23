@@ -1,3 +1,5 @@
+> All backend commands are run from the `backend/` folder: `cd backend`
+
 ## START PROJECT
 
 ```bash
