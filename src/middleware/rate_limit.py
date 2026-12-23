@@ -3,8 +3,8 @@ import time
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from starlette.types import ASGIApp
 from starlette.responses import Response
+from starlette.types import ASGIApp
 
 from src.core.config import settings
 
