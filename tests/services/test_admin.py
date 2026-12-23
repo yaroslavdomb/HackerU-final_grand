@@ -375,7 +375,10 @@ def test_execute_checkup_saves_full_record(
 @pytest.mark.parametrize(
     ("category", "expected_files"),
     [
-        (DiagnosticCategory.TASKS, ["tests/routers/test_task.py", "tests/services/test_task.py"]),
+        (
+            DiagnosticCategory.TASKS,
+            ["tests/repositories/test_task.py", "tests/routers/test_task.py", "tests/services/test_task.py"],
+        ),
         (DiagnosticCategory.USERS, ["tests/routers/test_user.py", "tests/services/test_user.py"]),
         (DiagnosticCategory.ADMIN, ["tests/routers/test_admin.py", "tests/services/test_admin.py"]),
         (DiagnosticCategory.ALL, ["tests"]),

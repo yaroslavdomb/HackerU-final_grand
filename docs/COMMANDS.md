@@ -37,6 +37,12 @@ uv export --format requirements-txt --no-hashes -o requirements.txt
 uv run pytest -v --tb=line
 ```
 
+### run ALL test with coverege
+
+```bash
+uv run pytest --cov
+```
+
 ### run ALL test inside folder routers:
 
 ```bash

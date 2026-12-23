@@ -54,7 +54,9 @@ omit = ["src/core/logging_config.py","src/gen_test_data/*"]
 include_namespace_packages = true
 show_missing = true
 skip_covered = true
-fail_under = 90
+fail_under = 95
+# exclude  factory from coverege test
+exclude_also = ["def get_\\w+_service"]
 
 [tool.ruff.lint]
 ignore = []
