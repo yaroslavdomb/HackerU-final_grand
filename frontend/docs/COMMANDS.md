@@ -4,4 +4,5 @@
 
 ```bash
 pnpm dev
+# start time is 20-30 sec
 ```

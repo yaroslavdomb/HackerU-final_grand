@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import axios from "axios";
 import { cn } from "cn";
 import { Link, useNavigate } from "react-router";
+import { Check } from "lucide-react";
 
 import { login } from "@/api/auth";
 import { setToken } from "@/auth/token";
@@ -43,7 +44,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     try {
       const { token } = await login(username, password);
       setToken(token);
-      navigate("/", { replace: true });
+      navigate(`/users/${encodeURIComponent(username)}/profile`, { replace: true });
     } catch (err) {
       setError(toErrorMessage(err));
     } finally {
@@ -53,7 +54,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
+      <Card className="border border-gray-400 bg-blue-200">
         <CardHeader>
           <CardTitle>Login</CardTitle>
         </CardHeader>
@@ -61,22 +62,38 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
           <form onSubmit={handleSubmit}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="username">Username (NOT email!)</FieldLabel>
+                <FieldLabel htmlFor="username">
+                  Username
+                  {username === "" ? (
+                    <span className="text-destructive">*</span>
+                  ) : (
+                    <Check className="size-4 text-green-600" />
+                  )}
+                </FieldLabel>
                 <Input
                   id="username"
                   type="text"
                   autoComplete="username"
+                  className="bg-white"
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   required
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <FieldLabel htmlFor="password">
+                  Password
+                  {password === "" ? (
+                    <span className="text-destructive">*</span>
+                  ) : (
+                    <Check className="size-4 text-green-600" />
+                  )}
+                </FieldLabel>
                 <Input
                   id="password"
                   type="password"
                   autoComplete="current-password"
+                  className="bg-white"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   required

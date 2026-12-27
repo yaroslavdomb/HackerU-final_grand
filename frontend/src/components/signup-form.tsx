@@ -145,7 +145,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
       await register({ username, name, surname, phone, email, password });
       const { token } = await login(values.username, values.password);
       setToken(token);
-      navigate("/", { replace: true });
+      navigate(`/users/${encodeURIComponent(values.username)}/profile`, { replace: true });
     } catch (err) {
       setError(toErrorMessage(err));
     } finally {
@@ -180,7 +180,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   }
 
   return (
-    <Card {...props}>
+    <Card {...props} className="border border-gray-400 bg-blue-200">
       <CardHeader>
         <CardTitle>Create an account</CardTitle>
       </CardHeader>
@@ -193,6 +193,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 id="username"
                 type="text"
                 autoComplete="username"
+                className="bg-white"
                 value={values.username}
                 onChange={(event) => handleChange("username", event.target.value)}
                 required
@@ -204,6 +205,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 id="name"
                 type="text"
                 autoComplete="given-name"
+                className="bg-white"
                 value={values.name}
                 onChange={(event) => handleChange("name", event.target.value)}
                 required
@@ -215,6 +217,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 id="surname"
                 type="text"
                 autoComplete="family-name"
+                className="bg-white"
                 value={values.surname}
                 onChange={(event) => handleChange("surname", event.target.value)}
                 required
@@ -226,6 +229,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 id="phone"
                 type="tel"
                 autoComplete="tel"
+                className="bg-white"
                 placeholder="+972501234567"
                 value={values.phone}
                 onChange={(event) => handleChange("phone", event.target.value)}
@@ -238,6 +242,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 id="email"
                 type="email"
                 autoComplete="email"
+                className="bg-white"
                 placeholder="example@google.com"
                 value={values.email}
                 onChange={(event) => handleChange("email", event.target.value)}
@@ -251,7 +256,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  className="pr-9"
+                  className="bg-white pr-9"
                   value={values.password}
                   onChange={(event) => handleChange("password", event.target.value)}
                   required
@@ -287,7 +292,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  className="pr-9"
+                  className="bg-white pr-9"
                   value={values.confirmPassword}
                   onChange={(event) => handleChange("confirmPassword", event.target.value)}
                   onPaste={(event) => event.preventDefault()}
