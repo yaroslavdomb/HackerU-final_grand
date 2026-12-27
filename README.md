@@ -1,12 +1,12 @@
 ## Important
 
-### To start BE part of the project
+### 1) To start BE part of the project
 
 From the `backend/` folder:
 
 ```bash
 uv sync
-uv run uvicorn main:app --reload
+uv run uvicorn main:app
 ```
 
 #### Windows
@@ -32,3 +32,16 @@ uv run uvicorn main:app --reload
 ```json
 "python.defaultInterpreterPath": "backend/.venv/bin/python"
 ```
+
+### 2) To start BE part of the project
+
+From the `frontend/` folder:
+
+```bash
+pnpm dev
+# start can took up to 30 sec
+```
+
+### 3) Main Page
+
+Open "http://localhost:5173/login"
