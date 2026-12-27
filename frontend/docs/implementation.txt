@@ -1,0 +1,29 @@
+UI (use React + TS):
+	+++ page user registration / login
+	--- page user profile
+		--- statistic by tasks, 
+		--- logs/history per task
+	--- page task view
+		--- show tasks list
+		--- sort tasks 
+		--- filter tasks to be viewed
+		--- create task by click
+		--- edit single task
+			--- change task status
+			--- delete task
+			--- change deadline
+			--- change severity
+			--- change task owner
+			--- export into
+				--- csv
+				--- txt
+				--- localstorage
+		--- selection number of tasks & execution bulk operations
+			-- confirmation
+	--- thema (dark/light)
+	--- language
+	--- page admin
+	--- for all pages:
+		--- form validation (Zod)
+		
+		

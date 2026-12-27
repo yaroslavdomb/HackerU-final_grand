@@ -1,32 +1,3 @@
-UI (use React + TS):
-	--- page user registration / login
-	--- page user profile
-		--- statistic by tasks, 
-		--- logs/history per task
-	--- page task view
-		--- show tasks list
-		--- sort tasks 
-		--- filter tasks to be viewed
-		--- create task by click
-		--- edit single task
-			--- change task status
-			--- delete task
-			--- change deadline
-			--- change severity
-			--- change task owner
-			--- export into
-				--- csv
-				--- txt
-				--- localstorage
-		--- selection number of tasks & execution bulk operations
-			-- confirmation
-	--- thema (dark/light)
-	--- language
-	--- page admin
-	--- for all pages:
-		--- form validation (Zod)
-		
-		
 BE (use FastAPI + TypeHints):
 	--- create UI connection
 	+++ create SQL DB connection
@@ -82,7 +53,7 @@ NOSQL DB (python_final_proj):
 	--- collections (python_proj_logs)
 		+++ user_actions_log
     +++ admin_actions_log
-		--- test_actions_log
+		+++ test_actions_log
 		--- migrations_log
 		--- deleted_tasks_arc
 		
@@ -94,13 +65,13 @@ TESTING
       +++ 5-12 random tasks per each user
   +++ automated population of NoSQL DB
       +++ 5-18 activities in Mongo per user
-  --- unit test
-      --- routers
-        --- tasks
-        --- users
-      --- services
+  +++ unit test
+      +++ routers
         +++ tasks
-        --- users
+        +++ users
+      +++ services
+        +++ tasks
+        +++ users
 
 DOCS
   +++ commands.md

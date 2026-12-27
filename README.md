@@ -1,12 +1,34 @@
-# Backend
+## Important
 
-FastAPI + PostgreSQL + MongoDB.
+### To start BE part of the project
 
-All commands are run from the `backend/` folder.
+From the `backend/` folder:
 
-```
+```bash
 uv sync
 uv run uvicorn main:app --reload
 ```
 
-Settings are read from `backend/.env` (see `.env.example`).
+#### Windows
+
+`.vscode/settings.json`:
+
+```json
+"python.defaultInterpreterPath": "backend/.venv/Scripts/python.exe"
+```
+
+#### Linux
+
+`.vscode/settings.json`:
+
+```json
+"python.defaultInterpreterPath": "backend/.venv/bin/python"
+```
+
+#### macOS
+
+`.vscode/settings.json`:
+
+```json
+"python.defaultInterpreterPath": "backend/.venv/bin/python"
+```
