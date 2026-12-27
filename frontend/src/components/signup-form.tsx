@@ -145,7 +145,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
       await register({ username, name, surname, phone, email, password });
       const { token } = await login(values.username, values.password);
       setToken(token);
-      navigate(`/users/${encodeURIComponent(values.username)}/profile`, { replace: true });
+      navigate("/main", { replace: true });
     } catch (err) {
       setError(toErrorMessage(err));
     } finally {

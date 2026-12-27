@@ -31,12 +31,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(lifespan=lifespan, dependencies=[Depends(require_allowed_origin)])
 
 # order of the middlewares grant max logging of all the actions occurs with the system
-app.add_middleware(CORSMiddleware, 
-                    allow_origins=settings.CORS_ORIGINS, 
-                    allow_credentials=True,
-                    allow_methods=settings.CORS_METHODS, 
-                    allow_headers=settings.CORS_HEADERS)
 app.add_middleware(ErrorRateLimitMiddleware)
+app.add_middleware(CORSMiddleware,
+                    allow_origins=settings.CORS_ORIGINS,
+                    allow_credentials=True,
+                    allow_methods=settings.CORS_METHODS,
+                    allow_headers=settings.CORS_HEADERS)
 app.add_middleware(ActionsLogMiddleware)
 
 app.include_router(auth_router)

@@ -108,15 +108,6 @@ def test_get_single_task_not_found(service: TaskService, db: Mock, make_user: Ma
         service.get_single_task(999, make_user())
 
 
-def test_get_single_task_forbidden(service: TaskService, db: Mock, make_user: MakeUser) -> None:
-    # Admin has no TASK_READ permission
-    with pytest.raises(HTTPException) as exc:
-        service.get_single_task(1, make_user(UserLevel.ADMIN))
-
-    assert exc.value.status_code == 403
-    db.get.assert_not_called()
-
-
 def test_get_multiple_tasks(service: TaskService, db: Mock, make_user: MakeUser, make_task: MakeTask) -> None:
     # 5 tasks in total, the second page of 2 tasks is requested
     db.scalar.return_value = 5

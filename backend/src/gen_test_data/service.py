@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from pymongo.errors import PyMongoError
+from sqlalchemy import delete
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.core.enums import USER_PERMISSION, Permissions, TaskStatus, UserLevel
@@ -172,6 +173,12 @@ class TestDataService:
 
         now = datetime.now(UTC)
         try:
+            if data.should_clean_db_before:
+                # tasks first: they refer to users
+                self.pg_db.execute(delete(TaskModel))
+                self.pg_db.execute(delete(UserModel).where(UserModel.lvl != UserLevel.ADMIN))
+                self.pg_db.flush()
+
             # flush sends the rows to the database, so the ids are known before the commit
             users = generate_users(data.users_count, now)
             self.pg_db.add_all(users)
@@ -185,6 +192,9 @@ class TestDataService:
             actions = generate_actions(users, tasks, data.actions_per_user, now)
 
             # commit is the last step: if MongoDB fails, nothing stays in PostgreSQL
+            if data.should_clean_db_before:
+                self.mongo_db["user_actions_logs"].delete_many({})
+                self.mongo_db["admin_actions_logs"].delete_many({})
             self.mongo_db["user_actions_logs"].insert_many(actions)
             self.pg_db.commit()
         except (SQLAlchemyError, PyMongoError) as exc:

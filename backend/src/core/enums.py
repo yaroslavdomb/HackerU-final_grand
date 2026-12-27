@@ -53,15 +53,7 @@ class Permissions(StrEnum):
     TESTS_EXECUTE = "tests:execute"
 
 USER_PERMISSION: dict[UserLevel, set[Permissions]] = {
-    UserLevel.ADMIN: {
-        Permissions.ROLE_CHANGE,
-        Permissions.PROFILE_VIEW,
-        Permissions.HEALTH_CHECK,
-        Permissions.TASK_IMPORT,
-        Permissions.TASK_EXPORT,
-        Permissions.TEST_DATA_CREATE,
-        Permissions.TESTS_EXECUTE
-    },
+    UserLevel.ADMIN: set(Permissions),
     UserLevel.JUNIOR: {
         Permissions.TASK_READ,
         Permissions.TASK_EDIT_CONTENT,

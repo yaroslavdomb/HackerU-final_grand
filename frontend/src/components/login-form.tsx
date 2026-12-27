@@ -44,7 +44,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     try {
       const { token } = await login(username, password);
       setToken(token);
-      navigate(`/users/${encodeURIComponent(username)}/profile`, { replace: true });
+      navigate("/main", { replace: true });
     } catch (err) {
       setError(toErrorMessage(err));
     } finally {

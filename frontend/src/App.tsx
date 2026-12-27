@@ -3,8 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router"
 
 import { getTokenPayload } from "@/auth/token"
 import { LoginPage } from "@/pages/LoginPage"
+import { MainPage } from "@/pages/MainPage"
 import { ProfilePage } from "@/pages/ProfilePage"
 import { RegisterPage } from "@/pages/RegisterPage"
+import { TasksPage } from "@/pages/TasksPage"
 
 /** Opens the page only with a valid token, otherwise sends to /login. */
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -14,13 +16,12 @@ function RequireAuth({ children }: { children: ReactNode }) {
   return children
 }
 
-/** Sends to the profile of the logged in user, or to /login without a valid token. */
-function OwnProfileRedirect() {
-  const payload = getTokenPayload()
-  if (payload === null) {
+/** Sends to the main page, or to /login without a valid token. */
+function MainRedirect() {
+  if (getTokenPayload() === null) {
     return <Navigate to="/login" replace />
   }
-  return <Navigate to={`/users/${encodeURIComponent(payload.username)}/profile`} replace />
+  return <Navigate to="/main" replace />
 }
 
 function App() {
@@ -30,6 +31,22 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route
+          path="/main"
+          element={
+            <RequireAuth>
+              <MainPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/tasks"
+          element={
+            <RequireAuth>
+              <TasksPage />
+            </RequireAuth>
+          }
+        />
+        <Route
           path="/users/:username/profile"
           element={
             <RequireAuth>
@@ -37,7 +54,7 @@ function App() {
             </RequireAuth>
           }
         />
-        <Route path="*" element={<OwnProfileRedirect />} />
+        <Route path="*" element={<MainRedirect />} />
       </Routes>
     </BrowserRouter>
   )
