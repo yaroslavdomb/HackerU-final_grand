@@ -121,7 +121,7 @@ export function MainPage() {
         </SidebarMenu>
       }
     >
-      <h2 className="mb-2 text-lg font-medium">Welcome to Enterprise TaskFlow!</h2>
+      <h1 className="mb-2 text-lg font-medium">Welcome to Enterprise TaskFlow!</h1>
       <p>This is a dashboard with a number of options for selecting and sorting tasks</p>
       <ul className="list-inside list-disc">
         <li>

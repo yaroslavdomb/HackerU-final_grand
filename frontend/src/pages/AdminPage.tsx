@@ -444,7 +444,7 @@ export function AdminPage() {
 
   function renderResultsSince() {
     return (
-      <div className="flex flex-col gap-1 rounded-b-md bg-blue-100 py-2">
+      <div className="flex flex-col gap-1 rounded-b-[calc(var(--radius-md)-1px)] bg-blue-100 py-2">
         <Label htmlFor="checkup-results-since" className="ml-6">
           Results since:
         </Label>
@@ -484,6 +484,7 @@ export function AdminPage() {
         </nav>
       }
     >
+      <h1 className="sr-only">Admin</h1>
       <ErrorText error={error} />
       {(activeView === "postgres" || activeView === "mongo") && health && <HealthTable health={health} />}
       {activeView === "change-level" && levelResult && (

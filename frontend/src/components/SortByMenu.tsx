@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from "lucide-react"
+import { ArrowBigDown, ArrowBigUp, ChevronDown } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -20,7 +20,7 @@ export function SortByMenu<K extends string>({
   onSort: (sort: SortState<K>) => void
 }) {
   const { isMobile, setOpenMobile } = useSidebar()
-  const Icon = sort.direction === "asc" ? ChevronUp : ChevronDown
+  const Icon = sort.direction === "asc" ? ArrowBigUp : ArrowBigDown
 
   if (!isMobile) {
     return null

@@ -220,7 +220,7 @@ export function ProfilePage() {
 
   function renderActivitySince(id: string) {
     return (
-      <div className="flex flex-col gap-1 rounded-b-md bg-blue-100 py-2">
+      <div className="flex flex-col gap-1 rounded-b-[calc(var(--radius-md)-1px)] bg-blue-100 py-2">
         <Label htmlFor={id} className="ml-6">
           Activity since:
         </Label>
@@ -237,7 +237,7 @@ export function ProfilePage() {
 
   return (
     <AppLayout
-      title={`${username}:`}
+      title={`Statistics for: ${username}`}
       sidebar={
         <nav aria-label="Profile sections">
           <SidebarMenu className="gap-1">

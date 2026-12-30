@@ -590,6 +590,7 @@ export function TasksPage() {
         </SidebarMenu>
       }
     >
+      <h1 className="sr-only">Tasks</h1>
       <input
         ref={fileInputRef}
         type="file"

@@ -1,9 +1,9 @@
-import { ChevronDown, ChevronUp } from "lucide-react"
+import { ArrowBigDown, ArrowBigUp } from "lucide-react"
 
 import { TableHead } from "@/components/ui/table"
 import type { SortDirection, SortState } from "@/lib/sort"
 
-/** Column header with two chevrons: sort ascending and descending. */
+/** Column header with two arrows: sort ascending and descending. */
 export function SortableHead<K extends string>({
   column,
   label,
@@ -18,7 +18,7 @@ export function SortableHead<K extends string>({
   const isActive = sort.key === column
   function renderButton(direction: SortDirection) {
     const isCurrent = isActive && sort.direction === direction
-    const Icon = direction === "asc" ? ChevronUp : ChevronDown
+    const Icon = direction === "asc" ? ArrowBigUp : ArrowBigDown
     return (
       <button
         type="button"
@@ -35,7 +35,7 @@ export function SortableHead<K extends string>({
     <TableHead aria-sort={isActive ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}>
       <div className="flex items-center gap-1">
         {label}
-        <span className="flex flex-col">
+        <span className="flex">
           {renderButton("asc")}
           {renderButton("desc")}
         </span>

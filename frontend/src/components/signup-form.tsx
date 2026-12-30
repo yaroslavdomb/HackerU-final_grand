@@ -162,6 +162,11 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
     PASSWORD_RULES.every((rule) => rule.test(values.password)) &&
     values.confirmPassword === values.password;
 
+  /** Connects the input with its error text for screen readers. */
+  function errorProps(field: FieldName) {
+    return fieldErrors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {};
+  }
+
   /** The label with the field error on the same line, pushed to the right. */
   function renderLabel(field: FieldName, label: string) {
     return (
@@ -174,7 +179,11 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             <Check className="size-4 text-green-600" />
           )}
         </FieldLabel>
-        {fieldErrors[field] && <FieldError className="ml-auto text-right">{fieldErrors[field]}</FieldError>}
+        {fieldErrors[field] && (
+          <FieldError id={`${field}-error`} className="ml-auto text-right">
+            {fieldErrors[field]}
+          </FieldError>
+        )}
       </div>
     );
   }
@@ -182,7 +191,9 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   return (
     <Card {...props} className="border border-gray-400 bg-blue-200">
       <CardHeader>
-        <CardTitle>Create an account</CardTitle>
+        <CardTitle>
+          <h1>Create an account</h1>
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit}>
@@ -191,6 +202,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               {renderLabel("username", "Username")}
               <Input
                 id="username"
+                {...errorProps("username")}
                 type="text"
                 autoComplete="username"
                 className="bg-white"
@@ -203,6 +215,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               {renderLabel("name", "Name")}
               <Input
                 id="name"
+                {...errorProps("name")}
                 type="text"
                 autoComplete="given-name"
                 className="bg-white"
@@ -215,6 +228,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               {renderLabel("surname", "Surname")}
               <Input
                 id="surname"
+                {...errorProps("surname")}
                 type="text"
                 autoComplete="family-name"
                 className="bg-white"
@@ -227,6 +241,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               {renderLabel("phone", "Phone")}
               <Input
                 id="phone"
+                {...errorProps("phone")}
                 type="tel"
                 autoComplete="tel"
                 className="bg-white"
@@ -240,6 +255,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               {renderLabel("email", "Email")}
               <Input
                 id="email"
+                {...errorProps("email")}
                 type="email"
                 autoComplete="email"
                 className="bg-white"
@@ -254,6 +270,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               <div className="relative">
                 <Input
                   id="password"
+                  {...errorProps("password")}
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   className="bg-white pr-9"
@@ -290,6 +307,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               <div className="relative">
                 <Input
                   id="confirmPassword"
+                  {...errorProps("confirmPassword")}
                   type={showConfirmPassword ? "text" : "password"}
                   autoComplete="new-password"
                   className="bg-white pr-9"

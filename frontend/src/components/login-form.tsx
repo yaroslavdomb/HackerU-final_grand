@@ -56,7 +56,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="border border-gray-400 bg-blue-200">
         <CardHeader>
-          <CardTitle>Login</CardTitle>
+          <CardTitle>
+            <h1>Login</h1>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit}>

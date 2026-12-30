@@ -46,7 +46,7 @@ describe("choice of the user", () => {
 
     expect(await screen.findByText("bob@example.com")).toBeInTheDocument()
     expect(window.location.pathname).toBe(PROFILE_PATH)
-    expect(screen.getByRole("heading", { name: "bob:" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Statistics for: bob" })).toBeInTheDocument()
   })
 
   it("Select user in the sidebar replaces the user", async () => {
@@ -59,7 +59,7 @@ describe("choice of the user", () => {
 
     expect(await screen.findByText("alice@example.com")).toBeInTheDocument()
     expect(screen.queryByText("bob@example.com")).not.toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "alice:" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Statistics for: alice" })).toBeInTheDocument()
   })
 
   it("Decline stays on the page", async () => {

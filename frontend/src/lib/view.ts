@@ -11,8 +11,8 @@ export const TABLE_HEADER_ROW_CLASS = "bg-yellow-100 hover:bg-yellow-100 [&_th]:
 export const ROW_CLASS = "hover:bg-transparent even:bg-blue-100 even:hover:bg-blue-100"
 
 export const TAB_CLASS =
-  "rounded-md border border-gray-200 text-gray-400 hover:bg-transparent hover:text-gray-400 active:bg-transparent active:text-gray-400 " +
-  "data-active:bg-yellow-200 data-active:font-bold data-active:text-black " +
+  "rounded-md border border-gray-500 text-gray-700 hover:bg-transparent hover:text-gray-700 active:bg-transparent active:text-gray-700 " +
+  "data-active:rounded-[calc(var(--radius-md)-1px)] data-active:not-last:rounded-b-none data-active:border-0 data-active:bg-yellow-200 data-active:font-bold data-active:text-black " +
   "data-active:hover:bg-yellow-200 data-active:hover:text-black data-active:active:bg-yellow-200 data-active:active:text-black"
 
 export const TASK_COLUMNS = [

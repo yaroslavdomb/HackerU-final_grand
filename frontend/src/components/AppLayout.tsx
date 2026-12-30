@@ -125,7 +125,10 @@ export function AppLayout({
             </Sidebar>
           </aside>
         )}
-        <main className="min-w-0 flex-1 overflow-auto border border-gray-400 p-4">{children}</main>
+        <main className="min-w-0 flex-1 overflow-auto border border-gray-400 p-4">
+          {isMobile && title && <h1 className="sr-only">{title}</h1>}
+          {children}
+        </main>
       </div>
       <SelectProfileDialog
         open={isSelectProfileOpen}
