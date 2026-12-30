@@ -470,7 +470,7 @@ export function AdminPage() {
                 className={activeView === view.value ? "rounded-md border border-black" : undefined}
               >
                 <SidebarMenuButton
-                  className={`${TAB_CLASS} bg-blue-100 hover:bg-blue-100 active:bg-blue-100`}
+                  className={TAB_CLASS}
                   isActive={activeView === view.value}
                   aria-current={activeView === view.value ? "page" : undefined}
                   onClick={() => handleSelect(view.value)}
