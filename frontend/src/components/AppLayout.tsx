@@ -1,7 +1,8 @@
-import type { CSSProperties, ReactNode } from "react"
+import { useState, type CSSProperties, type ReactNode } from "react"
 import { useLocation, useNavigate } from "react-router"
 
 import { clearToken, getTokenPayload } from "@/auth/token"
+import { SelectProfileDialog } from "@/components/SelectProfileDialog"
 import { Button } from "@/components/ui/button"
 import { Sidebar, SidebarContent, SidebarHeader, SidebarProvider } from "@/components/ui/sidebar"
 
@@ -21,17 +22,19 @@ export function AppLayout({
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const payload = getTokenPayload()
+  const [isSelectProfileOpen, setIsSelectProfileOpen] = useState(false)
 
   const pages = [
-    { label: "Main", path: "/main", isActive: pathname === "/main" },
-    {
-      label: "Profile",
-      path: `/users/${encodeURIComponent(payload?.username ?? "")}/profile`,
-      isActive: pathname.startsWith("/users/"),
-    },
-    { label: "Tasks", path: "/tasks", isActive: pathname === "/tasks" },
-    { label: "Admin", path: "/admin", isActive: pathname === "/admin" },
+    { label: "Main", isActive: pathname === "/main", onClick: () => navigate("/main") },
+    { label: "Profile", isActive: pathname.startsWith("/users/"), onClick: () => setIsSelectProfileOpen(true) },
+    { label: "Tasks", isActive: pathname === "/tasks", onClick: () => navigate("/tasks") },
+    { label: "Admin", isActive: pathname === "/admin", onClick: () => navigate("/admin") },
   ]
+
+  function handleProfileAccept(username: string) {
+    setIsSelectProfileOpen(false)
+    navigate(`/users/${encodeURIComponent(username)}/profile`)
+  }
 
   function handleLogout() {
     clearToken()
@@ -48,7 +51,7 @@ export function AppLayout({
               variant="outline"
               className={page.isActive ? NAV_BUTTON_ACTIVE_CLASS : NAV_BUTTON_CLASS}
               aria-current={page.isActive ? "page" : undefined}
-              onClick={() => navigate(page.path)}
+              onClick={page.onClick}
             >
               {page.label}
             </Button>
@@ -74,6 +77,11 @@ export function AppLayout({
         </aside>
         <main className="min-w-0 flex-1 overflow-auto border border-gray-400 p-4">{children}</main>
       </SidebarProvider>
+      <SelectProfileDialog
+        open={isSelectProfileOpen}
+        onOpenChange={setIsSelectProfileOpen}
+        onAccept={handleProfileAccept}
+      />
     </div>
   )
 }

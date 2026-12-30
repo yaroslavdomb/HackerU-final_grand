@@ -25,8 +25,7 @@ def get_users(service: Annotated[UserService, Depends(get_user_service)], curren
 
     logger.debug("start get_users router")
 
-    # the list is needed to choose the owner of a new task; Admin has this permission too
-    needed_permissions = {Permissions.TASK_CREATE}
+    needed_permissions = {Permissions.PROFILE_VIEW}
     ensure_user_permissions(current_user, needed_permissions)
 
     return service.get_users()

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
-import { useParams } from "react-router"
+import { useNavigate, useParams } from "react-router"
 
 import { getUserProfile, type ActionLog, type Task, type UserProfile } from "@/api/users"
 import { AppLayout } from "@/components/AppLayout"
 import { DateTime } from "@/components/DateTime"
+import { SelectProfileDialog } from "@/components/SelectProfileDialog"
 import { SortableHead } from "@/components/SortableHead"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -151,11 +152,15 @@ function ActivitiesTable({ caption, activities }: { caption: string; activities:
 }
 
 export function ProfilePage() {
+  const navigate = useNavigate()
   const { username = "" } = useParams()
   const [activitySince, setActivitySince] = useState(() => toDateTimeLocal(new Date(Date.now() - 7 * DAY_MS)))
-  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [loadedProfile, setProfile] = useState<UserProfile | null>(null)
+  // while another user is loading, the data of the previous one is not shown
+  const profile = loadedProfile?.username === username ? loadedProfile : null
   const [error, setError] = useState<string | null>(null)
   const [activeView, setActiveView] = useState<View>("profile")
+  const [isSelectProfileOpen, setIsSelectProfileOpen] = useState(false)
 
   useEffect(() => {
     if (activitySince === "") {
@@ -203,6 +208,11 @@ export function ProfilePage() {
       sidebar={
         <nav aria-label="Profile sections">
           <SidebarMenu className="gap-1">
+            <SidebarMenuItem>
+              <SidebarMenuButton className={TAB_CLASS} onClick={() => setIsSelectProfileOpen(true)}>
+                Select user
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             {VIEWS.map((view) => (
               <SidebarMenuItem
                 key={view.value}
@@ -278,6 +288,14 @@ export function ProfilePage() {
       {profile && activeView === "creator-of" && (
         <TasksTable caption="Tasks the user created" tasks={profile.creator_of} />
       )}
+      <SelectProfileDialog
+        open={isSelectProfileOpen}
+        onOpenChange={setIsSelectProfileOpen}
+        onAccept={(selected) => {
+          setIsSelectProfileOpen(false)
+          navigate(`/users/${encodeURIComponent(selected)}/profile`)
+        }}
+      />
     </AppLayout>
   )
 }
