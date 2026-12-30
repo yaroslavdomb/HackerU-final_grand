@@ -100,3 +100,21 @@ def test_get_user_profile_activity_since_in_utc(
     expected_filter = {"user_name": "test_user", "executed_at": {"$gte": SINCE}}
     assert user_logs.find.call_args.args[0] == expected_filter
     assert admin_logs.find.call_args.args[0] == expected_filter
+
+
+def test_get_users(service: UserService, db: Mock, make_user: MakeUser) -> None:
+    db.scalars.return_value = [make_user(UserLevel.SENIOR), make_user(UserLevel.JUNIOR)]
+    users = service.get_users()
+
+    # only these fields are returned: no email, phone or password hash
+    assert [user.model_dump() for user in users] == [
+        {"id": 1, "username": "test_user", "lvl": UserLevel.SENIOR},
+        {"id": 1, "username": "test_user", "lvl": UserLevel.JUNIOR},
+    ]
+    assert "ORDER BY users.username" in str(db.scalars.call_args.args[0])
+
+
+def test_get_users_empty(service: UserService, db: Mock) -> None:
+    db.scalars.return_value = []
+
+    assert service.get_users() == []
