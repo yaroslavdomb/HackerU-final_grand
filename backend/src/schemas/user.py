@@ -124,7 +124,7 @@ class UserProfileOut (UserBase):
     user_activities: list[ActionLogOut]
     admin_activities: list[ActionLogOut]
 
-class UserLevelOut(UserBaseConf):
+class UserShortInfoOut(UserBaseConf):
     """User in the list of users: id, user name and current role."""
     id: int
     username: str

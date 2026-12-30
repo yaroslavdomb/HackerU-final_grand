@@ -3,8 +3,10 @@ import axios from "axios"
 import type { ActionLog } from "@/api/users"
 
 export const TABLE_CLASS =
-  "[&_td]:border-x [&_td]:border-x-black [&_th]:border-x [&_th]:border-x-black " +
+  "card-table [&_td]:border-x [&_td]:border-x-black [&_th]:border-x [&_th]:border-x-black " +
   "[&_td]:whitespace-normal [&_td]:wrap-anywhere [&_th]:whitespace-normal"
+/** Tablets only: a table with many columns scrolls sideways instead of squeezing them. */
+export const WIDE_TABLE_CLASS = `${TABLE_CLASS} md:max-lg:min-w-4xl`
 export const TABLE_HEADER_ROW_CLASS = "bg-yellow-100 hover:bg-yellow-100 [&_th]:text-black"
 export const ROW_CLASS = "hover:bg-transparent even:bg-blue-100 even:hover:bg-blue-100"
 

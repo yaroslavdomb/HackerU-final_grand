@@ -1,14 +1,14 @@
 UI (use React + TS):
 	+++ page user registration / login
-	--- page user profile
-		--- statistic by tasks, 
-		--- logs/history per task
-	--- page task view
-		--- show tasks list
-		--- sort tasks 
-		--- filter tasks to be viewed
-		--- create task by click
-		--- edit single task
+	+++ page user profile
+		+++ statistic by tasks, 
+		+++ logs/history per task
+	+++ page task view
+		+++ show tasks list
+		+++ sort tasks 
+		+++ filter tasks to be viewed
+		+++ create task by click
+		+++ edit single task
 			--- change task status
 			--- delete task
 			--- change deadline

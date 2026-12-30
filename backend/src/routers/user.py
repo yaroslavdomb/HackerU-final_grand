@@ -9,7 +9,7 @@ from src.core.security import ensure_user_permissions, get_current_user
 from src.db.mongo import MongoDb
 from src.db.postgresql import PgSession
 from src.models.user import User as UserModel
-from src.schemas.user import UserLevelOut, UserProfileOut
+from src.schemas.user import UserProfileOut, UserShortInfoOut
 from src.services.user import UserNotFoundError, UserService
 
 logger = logging.getLogger(__name__)
@@ -20,8 +20,8 @@ def get_user_service(pg_db: PgSession, mongo_db: MongoDb) -> UserService:
     return UserService(pg_db=pg_db, mongo_db=mongo_db)
 
 
-@user_router.get("", response_model=list[UserLevelOut])
-def get_users(service: Annotated[UserService, Depends(get_user_service)], current_user: Annotated[UserModel, Depends(get_current_user)]) -> list[UserLevelOut]:
+@user_router.get("", response_model=list[UserShortInfoOut])
+def get_users(service: Annotated[UserService, Depends(get_user_service)], current_user: Annotated[UserModel, Depends(get_current_user)]) -> list[UserShortInfoOut]:
 
     logger.debug("start get_users router")
 

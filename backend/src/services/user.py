@@ -8,7 +8,7 @@ from src.repositories.action_log import ActionLogRepository
 from src.repositories.task import TaskRepository
 from src.repositories.user import UserRepository
 from src.schemas.task import TaskReadOut
-from src.schemas.user import ActionLogOut, UserLevelOut, UserProfileOut
+from src.schemas.user import ActionLogOut, UserProfileOut, UserShortInfoOut
 
 logger = logging.getLogger(__name__)
 
@@ -38,11 +38,11 @@ class UserService:
             self.action_logs = ActionLogRepository(mongo_db)
 
 
-    def get_users(self) -> list[UserLevelOut]:
+    def get_users(self) -> list[UserShortInfoOut]:
 
         logger.debug("start get_users service")
 
-        return [UserLevelOut.model_validate(user) for user in self.users.get_all()]
+        return [UserShortInfoOut.model_validate(user) for user in self.users.get_all()]
 
 
     def get_user_profile(self, username: str, activity_since: datetime) -> UserProfileOut:

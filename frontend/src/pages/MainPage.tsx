@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { requestErrorText } from "@/lib/view";
 
-const SIDEBAR_BUTTON_CLASS = "rounded-md border border-gray-400 bg-blue-100";
+const SIDEBAR_BUTTON_CLASS = "h-auto min-h-8 justify-center rounded-md py-1 text-center border border-gray-400 bg-blue-100";
 
 // the same limits as AdminTestDataIn in backend/src/gen_test_data/schemas.py
 const FIELDS = [
@@ -87,7 +87,7 @@ function TestDataDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
               checked={shouldCleanDbBefore}
               onChange={(event) => setShouldCleanDbBefore(event.target.checked)}
             />
-            <Label htmlFor="should_clean_db_before">Should clean DB before</Label>
+            <Label htmlFor="should_clean_db_before">Should clean DB before?</Label>
           </div>
         </form>
         {error && (

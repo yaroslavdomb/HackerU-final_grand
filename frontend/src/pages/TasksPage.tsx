@@ -15,6 +15,7 @@ import {
 import { getUsers, type ActionLog, type Task, type TaskStatus } from "@/api/users"
 import { AppLayout } from "@/components/AppLayout"
 import { DateTime } from "@/components/DateTime"
+import { SortByMenu } from "@/components/SortByMenu"
 import { SortableHead } from "@/components/SortableHead"
 import { Button } from "@/components/ui/button"
 import {
@@ -34,6 +35,7 @@ import {
   TABLE_CLASS,
   TABLE_HEADER_ROW_CLASS,
   TASK_COLUMNS,
+  WIDE_TABLE_CLASS,
   errDetailsText,
   formatDate,
   requestErrorText,
@@ -476,11 +478,11 @@ function ChangesContent({ task, changes }: { task: Task; changes: ActionLog[] })
             ) : (
               changes.map((change, index) => (
                 <TableRow key={`${change.executed_at}-${index}`} className={ROW_CLASS}>
-                  <TableCell>{formatDate(change.executed_at)}</TableCell>
-                  <TableCell>{change.user_name}</TableCell>
-                  <TableCell className="whitespace-normal">{change.input ? JSON.stringify(change.input) : ""}</TableCell>
-                  <TableCell>{change.status_code}</TableCell>
-                  <TableCell className="whitespace-normal">{errDetailsText(change)}</TableCell>
+                  <TableCell data-label="Executed at">{formatDate(change.executed_at)}</TableCell>
+                  <TableCell data-label="User">{change.user_name}</TableCell>
+                  <TableCell data-label="Input" className="whitespace-normal">{change.input ? JSON.stringify(change.input) : ""}</TableCell>
+                  <TableCell data-label="Status code">{change.status_code}</TableCell>
+                  <TableCell data-label="Error details" className="whitespace-normal">{errDetailsText(change)}</TableCell>
                 </TableRow>
               ))
             )}
@@ -578,25 +580,26 @@ export function TasksPage() {
             <SidebarMenuButton className={SIDEBAR_BUTTON_CLASS} onClick={() => fileInputRef.current?.click()}>
               Import
             </SidebarMenuButton>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv"
-              className="hidden"
-              aria-label="CSV file to import"
-              onChange={(event) => void handleImport(event)}
-            />
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton className={SIDEBAR_BUTTON_CLASS} onClick={() => void handleExport()}>
               Export
             </SidebarMenuButton>
           </SidebarMenuItem>
+          <SortByMenu columns={TASK_COLUMNS} sort={sort} onSort={setSort} />
         </SidebarMenu>
       }
     >
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv"
+        className="hidden"
+        aria-label="CSV file to import"
+        onChange={(event) => void handleImport(event)}
+      />
       <ErrorText error={error} />
-      <Table className={TABLE_CLASS} aria-label="Tasks">
+      <Table className={WIDE_TABLE_CLASS} aria-label="Tasks">
         <TableHeader>
           <TableRow className={TABLE_HEADER_ROW_CLASS}>
             {TASK_COLUMNS.map((column) => (
@@ -613,23 +616,23 @@ export function TasksPage() {
           ) : (
             sortedTasks.map((task) => (
               <TableRow key={task.id} className={ROW_CLASS}>
-                <TableCell>{task.id}</TableCell>
-                <TableCell>{task.title}</TableCell>
-                <TableCell>{task.content}</TableCell>
-                <TableCell>{task.status}</TableCell>
-                <TableCell>{task.severity}</TableCell>
-                <TableCell>{task.owner}</TableCell>
-                <TableCell>{task.created_by}</TableCell>
-                <TableCell><DateTime value={task.created_at} /></TableCell>
-                <TableCell><DateTime value={task.started_at} /></TableCell>
-                <TableCell><DateTime value={task.finished_at} /></TableCell>
-                <TableCell><DateTime value={task.deadline} /></TableCell>
-                <TableCell className="px-1">
+                <TableCell data-label="ID">{task.id}</TableCell>
+                <TableCell data-label="Title">{task.title}</TableCell>
+                <TableCell data-label="Content">{task.content}</TableCell>
+                <TableCell data-label="Status">{task.status}</TableCell>
+                <TableCell data-label="Severity">{task.severity}</TableCell>
+                <TableCell data-label="Owner">{task.owner}</TableCell>
+                <TableCell data-label="Created by">{task.created_by}</TableCell>
+                <TableCell data-label="Created at"><DateTime value={task.created_at} /></TableCell>
+                <TableCell data-label="Started at"><DateTime value={task.started_at} /></TableCell>
+                <TableCell data-label="Finished at"><DateTime value={task.finished_at} /></TableCell>
+                <TableCell data-label="Deadline"><DateTime value={task.deadline} /></TableCell>
+                <TableCell data-label="Actions" className="px-1">
                   <div className="flex">
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      className="w-4"
+                      className="w-4 max-lg:size-8"
                       aria-label={`Delete task ${task.id}`}
                       onClick={() => setDeletingTask(task)}
                     >
@@ -638,7 +641,7 @@ export function TasksPage() {
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      className="w-4"
+                      className="w-4 max-lg:size-8"
                       aria-label={`Edit task ${task.id}`}
                       onClick={() => setEditingTask(task)}
                     >
@@ -647,7 +650,7 @@ export function TasksPage() {
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      className="w-4"
+                      className="w-4 max-lg:size-8"
                       aria-label={`Changes of task ${task.id}`}
                       onClick={() => setHistoryTask(task)}
                     >

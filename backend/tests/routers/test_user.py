@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from src.core.enums import USER_PERMISSION, UserLevel
 from src.models.user import User
-from src.schemas.user import UserLevelOut, UserProfileOut
+from src.schemas.user import UserProfileOut, UserShortInfoOut
 from src.services.user import UserNotFoundError
 
 USERS_URL = "/api/v1/users"
@@ -96,8 +96,8 @@ def test_get_users(client: TestClient, user_service: Mock, current_user: User, l
     # the list is available to every role
     current_user.lvl = lvl
     user_service.get_users.return_value = [
-        UserLevelOut(id=2, username="alice", lvl=UserLevel.SENIOR),
-        UserLevelOut(id=1, username="bob", lvl=UserLevel.JUNIOR),
+        UserShortInfoOut(id=2, username="alice", lvl=UserLevel.SENIOR),
+        UserShortInfoOut(id=1, username="bob", lvl=UserLevel.JUNIOR),
     ]
     response = client.get(USERS_URL)
 

@@ -6,6 +6,7 @@ import { getUserProfile, type ActionLog, type Task, type UserProfile } from "@/a
 import { AppLayout } from "@/components/AppLayout"
 import { DateTime } from "@/components/DateTime"
 import { SelectProfileDialog } from "@/components/SelectProfileDialog"
+import { SortByMenu } from "@/components/SortByMenu"
 import { SortableHead } from "@/components/SortableHead"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,9 +14,9 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui
 import {
   ROW_CLASS,
   TAB_CLASS,
-  TABLE_CLASS,
   TABLE_HEADER_ROW_CLASS,
   TASK_COLUMNS,
+  WIDE_TABLE_CLASS,
   errDetailsText,
   formatDate,
   toDateTimeLocal,
@@ -68,6 +69,9 @@ const ACTIVITY_COLUMNS = [
 
 type ActivityColumn = (typeof ACTIVITY_COLUMNS)[number]["key"]
 
+const DEFAULT_TASK_SORT: SortState<TaskColumn> = { key: "id", direction: "asc" }
+const DEFAULT_ACTIVITY_SORT: SortState<ActivityColumn> = { key: "executed_at", direction: "asc" }
+
 function getActivityValue(activity: ActionLog, key: ActivityColumn): SortValue {
   if (key === "executed_at") {
     return toTime(activity.executed_at)
@@ -78,15 +82,24 @@ function getActivityValue(activity: ActionLog, key: ActivityColumn): SortValue {
   return activity[key]
 }
 
-function TasksTable({ caption, tasks }: { caption: string; tasks: Task[] }) {
-  const [sort, setSort] = useState<SortState<TaskColumn>>({ key: "id", direction: "asc" })
+function TasksTable({
+  caption,
+  tasks,
+  sort,
+  onSort,
+}: {
+  caption: string
+  tasks: Task[]
+  sort: SortState<TaskColumn>
+  onSort: (sort: SortState<TaskColumn>) => void
+}) {
   const sortedTasks = sortRows(tasks, sort, "id", getTaskValue)
   return (
-    <Table className={TABLE_CLASS} aria-label={caption}>
+    <Table className={WIDE_TABLE_CLASS} aria-label={caption}>
       <TableHeader>
         <TableRow className={TABLE_HEADER_ROW_CLASS}>
           {TASK_COLUMNS.map((column) => (
-            <SortableHead key={column.key} column={column.key} label={column.label} sort={sort} onSort={setSort} />
+            <SortableHead key={column.key} column={column.key} label={column.label} sort={sort} onSort={onSort} />
           ))}
         </TableRow>
       </TableHeader>
@@ -98,17 +111,17 @@ function TasksTable({ caption, tasks }: { caption: string; tasks: Task[] }) {
         ) : (
           sortedTasks.map((task) => (
             <TableRow key={task.id} className={ROW_CLASS}>
-              <TableCell>{task.id}</TableCell>
-              <TableCell>{task.title}</TableCell>
-              <TableCell>{task.content}</TableCell>
-              <TableCell>{task.status}</TableCell>
-              <TableCell>{task.severity}</TableCell>
-              <TableCell>{task.owner}</TableCell>
-              <TableCell>{task.created_by}</TableCell>
-              <TableCell><DateTime value={task.created_at} /></TableCell>
-              <TableCell><DateTime value={task.started_at} /></TableCell>
-              <TableCell><DateTime value={task.finished_at} /></TableCell>
-              <TableCell><DateTime value={task.deadline} /></TableCell>
+              <TableCell data-label="ID">{task.id}</TableCell>
+              <TableCell data-label="Title">{task.title}</TableCell>
+              <TableCell data-label="Content">{task.content}</TableCell>
+              <TableCell data-label="Status">{task.status}</TableCell>
+              <TableCell data-label="Severity">{task.severity}</TableCell>
+              <TableCell data-label="Owner">{task.owner}</TableCell>
+              <TableCell data-label="Created by">{task.created_by}</TableCell>
+              <TableCell data-label="Created at"><DateTime value={task.created_at} /></TableCell>
+              <TableCell data-label="Started at"><DateTime value={task.started_at} /></TableCell>
+              <TableCell data-label="Finished at"><DateTime value={task.finished_at} /></TableCell>
+              <TableCell data-label="Deadline"><DateTime value={task.deadline} /></TableCell>
             </TableRow>
           ))
         )}
@@ -117,15 +130,24 @@ function TasksTable({ caption, tasks }: { caption: string; tasks: Task[] }) {
   )
 }
 
-function ActivitiesTable({ caption, activities }: { caption: string; activities: ActionLog[] }) {
-  const [sort, setSort] = useState<SortState<ActivityColumn>>({ key: "executed_at", direction: "asc" })
+function ActivitiesTable({
+  caption,
+  activities,
+  sort,
+  onSort,
+}: {
+  caption: string
+  activities: ActionLog[]
+  sort: SortState<ActivityColumn>
+  onSort: (sort: SortState<ActivityColumn>) => void
+}) {
   const sortedActivities = sortRows(activities, sort, "executed_at", getActivityValue)
   return (
-    <Table className={TABLE_CLASS} aria-label={caption}>
+    <Table className={WIDE_TABLE_CLASS} aria-label={caption}>
       <TableHeader>
         <TableRow className={TABLE_HEADER_ROW_CLASS}>
           {ACTIVITY_COLUMNS.map((column) => (
-            <SortableHead key={column.key} column={column.key} label={column.label} sort={sort} onSort={setSort} />
+            <SortableHead key={column.key} column={column.key} label={column.label} sort={sort} onSort={onSort} />
           ))}
         </TableRow>
       </TableHeader>
@@ -137,12 +159,12 @@ function ActivitiesTable({ caption, activities }: { caption: string; activities:
         ) : (
           sortedActivities.map((activity, index) => (
             <TableRow key={`${activity.executed_at}-${index}`} className={ROW_CLASS}>
-              <TableCell>{formatDate(activity.executed_at)}</TableCell>
-              <TableCell>{activity.method}</TableCell>
-              <TableCell>{activity.path}</TableCell>
-              <TableCell>{activity.status_code}</TableCell>
-              <TableCell>{activity.user_level}</TableCell>
-              <TableCell>{errDetailsText(activity)}</TableCell>
+              <TableCell data-label="Executed at">{formatDate(activity.executed_at)}</TableCell>
+              <TableCell data-label="Method">{activity.method}</TableCell>
+              <TableCell data-label="Path">{activity.path}</TableCell>
+              <TableCell data-label="Status code">{activity.status_code}</TableCell>
+              <TableCell data-label="User level">{activity.user_level}</TableCell>
+              <TableCell data-label="Error details">{errDetailsText(activity)}</TableCell>
             </TableRow>
           ))
         )}
@@ -161,6 +183,17 @@ export function ProfilePage() {
   const [error, setError] = useState<string | null>(null)
   const [activeView, setActiveView] = useState<View>("profile")
   const [isSelectProfileOpen, setIsSelectProfileOpen] = useState(false)
+  const [taskSort, setTaskSort] = useState(DEFAULT_TASK_SORT)
+  const [activitySort, setActivitySort] = useState(DEFAULT_ACTIVITY_SORT)
+
+  // another section or another user starts with the default sorting
+  const sectionKey = `${username}/${activeView}`
+  const [sortedSectionKey, setSortedSectionKey] = useState(sectionKey)
+  if (sortedSectionKey !== sectionKey) {
+    setSortedSectionKey(sectionKey)
+    setTaskSort(DEFAULT_TASK_SORT)
+    setActivitySort(DEFAULT_ACTIVITY_SORT)
+  }
 
   useEffect(() => {
     if (activitySince === "") {
@@ -231,6 +264,12 @@ export function ProfilePage() {
                   renderActivitySince(`${view.value}-since`)}
               </SidebarMenuItem>
             ))}
+            {(activeView === "user-activities" || activeView === "admin-activities") && (
+              <SortByMenu columns={ACTIVITY_COLUMNS} sort={activitySort} onSort={setActivitySort} />
+            )}
+            {(activeView === "owner-of" || activeView === "creator-of") && (
+              <SortByMenu columns={TASK_COLUMNS} sort={taskSort} onSort={setTaskSort} />
+            )}
           </SidebarMenu>
         </nav>
       }
@@ -244,49 +283,69 @@ export function ProfilePage() {
         <dl className="w-fit">
           <div className={PROFILE_ROW_CLASS}>
             <dt className="border-x border-black px-2 py-1 font-medium">ID</dt>
-            <dd className="border-r border-black px-2 py-1">{profile.id}</dd>
+            <dd className="wrap-anywhere border-r border-black px-2 py-1">{profile.id}</dd>
           </div>
           <div className={PROFILE_ROW_CLASS}>
             <dt className="border-x border-black px-2 py-1 font-medium">Username</dt>
-            <dd className="border-r border-black px-2 py-1">{profile.username}</dd>
+            <dd className="wrap-anywhere border-r border-black px-2 py-1">{profile.username}</dd>
           </div>
           <div className={PROFILE_ROW_CLASS}>
             <dt className="border-x border-black px-2 py-1 font-medium">Name</dt>
-            <dd className="border-r border-black px-2 py-1">{profile.name}</dd>
+            <dd className="wrap-anywhere border-r border-black px-2 py-1">{profile.name}</dd>
           </div>
           <div className={PROFILE_ROW_CLASS}>
             <dt className="border-x border-black px-2 py-1 font-medium">Surname</dt>
-            <dd className="border-r border-black px-2 py-1">{profile.surname}</dd>
+            <dd className="wrap-anywhere border-r border-black px-2 py-1">{profile.surname}</dd>
           </div>
           <div className={PROFILE_ROW_CLASS}>
             <dt className="border-x border-black px-2 py-1 font-medium">Phone</dt>
-            <dd className="border-r border-black px-2 py-1">{profile.phone}</dd>
+            <dd className="wrap-anywhere border-r border-black px-2 py-1">{profile.phone}</dd>
           </div>
           <div className={PROFILE_ROW_CLASS}>
             <dt className="border-x border-black px-2 py-1 font-medium">Email</dt>
-            <dd className="border-r border-black px-2 py-1">{profile.email}</dd>
+            <dd className="wrap-anywhere border-r border-black px-2 py-1">{profile.email}</dd>
           </div>
           <div className={PROFILE_ROW_CLASS}>
             <dt className="border-x border-black px-2 py-1 font-medium">Level</dt>
-            <dd className="border-r border-black px-2 py-1">{profile.lvl}</dd>
+            <dd className="wrap-anywhere border-r border-black px-2 py-1">{profile.lvl}</dd>
           </div>
           <div className={PROFILE_ROW_CLASS}>
             <dt className="border-x border-black px-2 py-1 font-medium">Created at</dt>
-            <dd className="border-r border-black px-2 py-1">{formatDate(profile.created_at)}</dd>
+            <dd className="wrap-anywhere border-r border-black px-2 py-1">{formatDate(profile.created_at)}</dd>
           </div>
         </dl>
       )}
       {profile && activeView === "user-activities" && (
-        <ActivitiesTable caption="Activity as user" activities={profile.user_activities} />
+        <ActivitiesTable
+          caption="Activity as user"
+          activities={profile.user_activities}
+          sort={activitySort}
+          onSort={setActivitySort}
+        />
       )}
       {profile && activeView === "admin-activities" && (
-        <ActivitiesTable caption="Activity as admin" activities={profile.admin_activities} />
+        <ActivitiesTable
+          caption="Activity as admin"
+          activities={profile.admin_activities}
+          sort={activitySort}
+          onSort={setActivitySort}
+        />
       )}
       {profile && activeView === "owner-of" && (
-        <TasksTable caption="Tasks the user is responsible for" tasks={profile.owner_of} />
+        <TasksTable
+          caption="Tasks the user is responsible for"
+          tasks={profile.owner_of}
+          sort={taskSort}
+          onSort={setTaskSort}
+        />
       )}
       {profile && activeView === "creator-of" && (
-        <TasksTable caption="Tasks the user created" tasks={profile.creator_of} />
+        <TasksTable
+          caption="Tasks the user created"
+          tasks={profile.creator_of}
+          sort={taskSort}
+          onSort={setTaskSort}
+        />
       )}
       <SelectProfileDialog
         open={isSelectProfileOpen}

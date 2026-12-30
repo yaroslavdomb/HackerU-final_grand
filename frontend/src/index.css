@@ -138,3 +138,37 @@
     @apply font-sans;
     }
 }
+
+/* Phones: each table row is a card, each cell is a "label: value" line. Not in a layer, to override the utilities. */
+@media (width < 48rem) {
+  .card-table,
+  .card-table tbody,
+  .card-table tr,
+  .card-table td {
+    display: block;
+  }
+  .card-table thead {
+    display: none;
+  }
+  .card-table tbody tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid black;
+    border-radius: var(--radius-md);
+    padding-block: 0.25rem;
+  }
+  .card-table td {
+    border: 0;
+    padding: 0.25rem 0.5rem;
+  }
+  .card-table td[data-label] {
+    position: relative;
+    min-height: 1.75rem;
+    padding-left: 7.5rem;
+  }
+  .card-table td[data-label]::before {
+    content: attr(data-label) ":";
+    position: absolute;
+    left: 0.5rem;
+    font-weight: 500;
+  }
+}

@@ -33,7 +33,7 @@ export type ActionLog = {
   clients_metadata: Record<string, string | null> | null
 }
 
-// the same as UserLevelOut in backend/src/schemas/user.py
+// the same as UserShortInfoOut in backend/src/schemas/user.py
 export type UserLevelInfo = {
   id: number
   username: string

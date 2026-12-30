@@ -35,6 +35,7 @@ import {
   TAB_CLASS,
   TABLE_CLASS,
   TABLE_HEADER_ROW_CLASS,
+  WIDE_TABLE_CLASS,
   requestErrorText,
   toDateTimeLocal,
 } from "@/lib/view"
@@ -64,7 +65,7 @@ function KeyValueList({ rows }: { rows: [string, ReactNode][] }) {
       {rows.map(([key, value]) => (
         <div key={key} className={KEY_VALUE_ROW_CLASS}>
           <dt className="border-x border-black px-2 py-1 font-medium">{key}</dt>
-          <dd className="border-r border-black px-2 py-1">{value}</dd>
+          <dd className="wrap-anywhere border-r border-black px-2 py-1">{value}</dd>
         </div>
       ))}
     </dl>
@@ -93,9 +94,9 @@ function HealthTable({ health }: { health: HealthOut }) {
       </TableHeader>
       <TableBody>
         <TableRow className={ROW_CLASS}>
-          <TableCell>{health.status}</TableCell>
-          <TableCell>{health.database}</TableCell>
-          <TableCell>{items.join(", ")}</TableCell>
+          <TableCell data-label="Status">{health.status}</TableCell>
+          <TableCell data-label="DB name">{health.database}</TableCell>
+          <TableCell data-label={health.tables ? "Tables" : "Collections"}>{items.join(", ")}</TableCell>
         </TableRow>
       </TableBody>
     </Table>
@@ -131,13 +132,13 @@ function CheckupDetails({ result }: { result: DiagnosticFull }) {
         <TableBody>
           {result.tests.map((test) => (
             <TableRow key={test.name} className={ROW_CLASS}>
-              <TableCell>{test.name}</TableCell>
-              <TableCell>{test.status}</TableCell>
+              <TableCell data-label="Test">{test.name}</TableCell>
+              <TableCell data-label="Status">{test.status}</TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      <Table className={TABLE_CLASS} aria-label="Coverage">
+      <Table className={WIDE_TABLE_CLASS} aria-label="Coverage">
         <TableHeader>
           <TableRow className={TABLE_HEADER_ROW_CLASS}>
             <TableHead>File</TableHead>
@@ -150,11 +151,11 @@ function CheckupDetails({ result }: { result: DiagnosticFull }) {
         <TableBody>
           {result.coverage.map((file) => (
             <TableRow key={file.file} className={ROW_CLASS}>
-              <TableCell>{file.file}</TableCell>
-              <TableCell>{file.stmts}</TableCell>
-              <TableCell>{file.miss}</TableCell>
-              <TableCell>{file.cover}</TableCell>
-              <TableCell>{file.missing}</TableCell>
+              <TableCell data-label="File">{file.file}</TableCell>
+              <TableCell data-label="Stmts">{file.stmts}</TableCell>
+              <TableCell data-label="Miss">{file.miss}</TableCell>
+              <TableCell data-label="Cover, %">{file.cover}</TableCell>
+              <TableCell data-label="Missing">{file.missing}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -165,7 +166,7 @@ function CheckupDetails({ result }: { result: DiagnosticFull }) {
 
 function CheckupResultsTable({ results }: { results: DiagnosticShort[] }) {
   return (
-    <Table className={TABLE_CLASS} aria-label="Checkup results">
+    <Table className={WIDE_TABLE_CLASS} aria-label="Checkup results">
       <TableHeader>
         <TableRow className={TABLE_HEADER_ROW_CLASS}>
           <TableHead>ID</TableHead>
@@ -187,17 +188,17 @@ function CheckupResultsTable({ results }: { results: DiagnosticShort[] }) {
         ) : (
           results.map((result) => (
             <TableRow key={result.id} className={ROW_CLASS}>
-              <TableCell>{result.id}</TableCell>
-              <TableCell>{result.category}</TableCell>
-              <TableCell>
+              <TableCell data-label="ID">{result.id}</TableCell>
+              <TableCell data-label="Category">{result.category}</TableCell>
+              <TableCell data-label="Executed at">
                 <DateTime value={result.executed_at} />
               </TableCell>
-              <TableCell>{result.duration_sec}</TableCell>
-              <TableCell>{result.passed}</TableCell>
-              <TableCell>{result.failed}</TableCell>
-              <TableCell>{result.errors}</TableCell>
-              <TableCell>{result.skipped}</TableCell>
-              <TableCell>{result.coverage_percent}</TableCell>
+              <TableCell data-label="Duration, sec">{result.duration_sec}</TableCell>
+              <TableCell data-label="Passed">{result.passed}</TableCell>
+              <TableCell data-label="Failed">{result.failed}</TableCell>
+              <TableCell data-label="Errors">{result.errors}</TableCell>
+              <TableCell data-label="Skipped">{result.skipped}</TableCell>
+              <TableCell data-label="Coverage, %">{result.coverage_percent}</TableCell>
             </TableRow>
           ))
         )}
