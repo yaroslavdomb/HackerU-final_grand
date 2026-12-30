@@ -33,6 +33,13 @@ export type ActionLog = {
   clients_metadata: Record<string, string | null> | null
 }
 
+// the same as UserLevelOut in backend/src/schemas/user.py
+export type UserLevelInfo = {
+  id: number
+  username: string
+  lvl: UserLevel
+}
+
 // the same as UserProfileOut in backend/src/schemas/user.py
 export type UserProfile = {
   id: number
@@ -48,6 +55,11 @@ export type UserProfile = {
   activity_since: string
   user_activities: ActionLog[]
   admin_activities: ActionLog[]
+}
+
+export async function getUsers(): Promise<UserLevelInfo[]> {
+  const response = await apiClient.get<UserLevelInfo[]>("/api/v1/users")
+  return response.data
 }
 
 export async function getUserProfile(username: string, activitySince: Date): Promise<UserProfile> {

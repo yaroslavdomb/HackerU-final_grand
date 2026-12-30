@@ -12,7 +12,7 @@ import {
   importTasks,
   type TaskChangeIn,
 } from "@/api/tasks"
-import type { ActionLog, Task, TaskStatus } from "@/api/users"
+import { getUsers, type ActionLog, type Task, type TaskStatus } from "@/api/users"
 import { AppLayout } from "@/components/AppLayout"
 import { DateTime } from "@/components/DateTime"
 import { SortableHead } from "@/components/SortableHead"
@@ -121,11 +121,14 @@ function TaskFields({
   form,
   onChange,
   withProgress,
+  ownerIds,
 }: {
   idPrefix: string
   form: TaskForm
   onChange: (form: TaskForm) => void
   withProgress: boolean
+  /** Existing user IDs: the owner is selected from this list; without it the ID is typed in. */
+  ownerIds?: number[]
 }) {
   function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     onChange({ ...form, [event.target.name]: event.target.value })
@@ -161,16 +164,34 @@ function TaskFields({
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor={`${idPrefix}-owner`}>Owner (user ID)</Label>
-        <Input
-          id={`${idPrefix}-owner`}
-          name="owner"
-          type="number"
-          min={1}
-          required
-          className={FIELD_CLASS}
-          value={form.owner}
-          onChange={handleChange}
-        />
+        {ownerIds ? (
+          <select
+            id={`${idPrefix}-owner`}
+            name="owner"
+            required
+            className={SELECT_CLASS}
+            value={form.owner}
+            onChange={handleChange}
+          >
+            <option value="" />
+            {ownerIds.map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <Input
+            id={`${idPrefix}-owner`}
+            name="owner"
+            type="number"
+            min={1}
+            required
+            className={FIELD_CLASS}
+            value={form.owner}
+            onChange={handleChange}
+          />
+        )}
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor={`${idPrefix}-content`}>Content</Label>
@@ -267,8 +288,27 @@ function EditTaskContent({ task, onSaved }: { task: Task; onSaved: (task: Task) 
 
 function CreateTaskContent({ onCreated }: { onCreated: () => void }) {
   const [form, setForm] = useState(EMPTY_FORM)
+  const [ownerIds, setOwnerIds] = useState<number[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    let isActual = true
+    getUsers()
+      .then((users) => {
+        if (isActual) {
+          setOwnerIds(users.map((user) => user.id).sort((a, b) => a - b))
+        }
+      })
+      .catch((err: unknown) => {
+        if (isActual) {
+          setError(requestErrorText(err, "Failed to load users"))
+        }
+      })
+    return () => {
+      isActual = false
+    }
+  }, [])
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -297,7 +337,7 @@ function CreateTaskContent({ onCreated }: { onCreated: () => void }) {
         <DialogTitle>New task</DialogTitle>
       </DialogHeader>
       <form id="create-task-form" className="flex flex-col gap-3" onSubmit={handleSubmit}>
-        <TaskFields idPrefix="create" form={form} onChange={setForm} withProgress={false} />
+        <TaskFields idPrefix="create" form={form} onChange={setForm} withProgress={false} ownerIds={ownerIds} />
       </form>
       <ErrorText error={error} />
       <DialogFooter>

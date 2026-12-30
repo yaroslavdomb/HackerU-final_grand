@@ -20,6 +20,10 @@ class UserRepository:
     def get_by_username(self, username: str) -> UserModel | None:
         return self.session.scalar(select(UserModel).where(UserModel.username == username))
 
+    def get_all(self) -> list[UserModel]:
+        """All users ordered by username."""
+        return list(self.session.scalars(select(UserModel).order_by(UserModel.username)))
+
     def create(self, user: UserModel) -> UserModel:
         self.session.add(user)
         try:

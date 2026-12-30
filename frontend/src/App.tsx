@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router"
 
 import { getTokenPayload } from "@/auth/token"
+import { AdminPage } from "@/pages/AdminPage"
 import { LoginPage } from "@/pages/LoginPage"
 import { MainPage } from "@/pages/MainPage"
 import { ProfilePage } from "@/pages/ProfilePage"
@@ -43,6 +44,14 @@ function App() {
           element={
             <RequireAuth>
               <TasksPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <RequireAuth>
+              <AdminPage />
             </RequireAuth>
           }
         />

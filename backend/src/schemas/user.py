@@ -124,6 +124,12 @@ class UserProfileOut (UserBase):
     user_activities: list[ActionLogOut]
     admin_activities: list[ActionLogOut]
 
+class UserLevelOut(UserBaseConf):
+    """User in the list of users: id, user name and current role."""
+    id: int
+    username: str
+    lvl: UserLevel
+
 class UserLevelUpdateIn(BaseModel):
     """Request body for changing a user's role.
 

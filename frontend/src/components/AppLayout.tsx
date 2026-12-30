@@ -30,6 +30,7 @@ export function AppLayout({
       isActive: pathname.startsWith("/users/"),
     },
     { label: "Tasks", path: "/tasks", isActive: pathname === "/tasks" },
+    { label: "Admin", path: "/admin", isActive: pathname === "/admin" },
   ]
 
   function handleLogout() {

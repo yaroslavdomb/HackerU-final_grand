@@ -8,7 +8,7 @@ from src.repositories.action_log import ActionLogRepository
 from src.repositories.task import TaskRepository
 from src.repositories.user import UserRepository
 from src.schemas.task import TaskReadOut
-from src.schemas.user import ActionLogOut, UserProfileOut
+from src.schemas.user import ActionLogOut, UserLevelOut, UserProfileOut
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,7 @@ class UserNotFoundError(Exception):
 #"executed_at": {"$gte": since}
 
 class UserService:
-    """Builds the combined user profile.
+    """Lists the users and builds the combined user profile.
 
     Profile include:
       user info
@@ -36,6 +36,13 @@ class UserService:
             self.users = UserRepository(pg_db)
             self.tasks = TaskRepository(pg_db)
             self.action_logs = ActionLogRepository(mongo_db)
+
+
+    def get_users(self) -> list[UserLevelOut]:
+
+        logger.debug("start get_users service")
+
+        return [UserLevelOut.model_validate(user) for user in self.users.get_all()]
 
 
     def get_user_profile(self, username: str, activity_since: datetime) -> UserProfileOut:
